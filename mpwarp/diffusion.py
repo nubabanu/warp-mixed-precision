@@ -70,7 +70,10 @@ def random_perturbations(rng: np.random.Generator, cases: int, grid: int, rms: f
 
 def exact_discrete(perturbation: np.ndarray, r: float, steps: int) -> np.ndarray:
     """The perturbation after `steps` backward Euler steps in exact arithmetic."""
-    damping = (1 + r * eigenvalues(perturbation.shape[-1])) ** steps
+    # Over 1000 steps the damping of the fastest modes passes 1e308 and becomes inf; dividing by it
+    # gives 0, which is their amplitude to float64 precision anyway.
+    with np.errstate(over="ignore"):
+        damping = (1 + r * eigenvalues(perturbation.shape[-1])) ** steps
     return np.fft.ifft2(np.fft.fft2(perturbation) / damping).real
 
 

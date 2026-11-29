@@ -32,6 +32,6 @@
     "repeats": 5,
     "variants": ["float64", "float32", "correction-1", "correction-2"],
     "cool_below_c": 80,
-    "cool_timeout_s": 120
+    "cool_timeout_s": 60
   }
 }

@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # No GPU here: Warp runs the same kernels on the CPU. The GPU results are committed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt --extra-index-url https://pypi.nvidia.com/
+      - name: Lint and format
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Types
+        run: mypy
+      - name: Dead code
+        run: vulture mpwarp tests repro.py --min-confidence 80
+      - name: Tests on the CPU
+        run: pytest -q
+      - name: README tables match the committed result files
+        run: python -m mpwarp.tables results/rtx3050-laptop --readme README.md --check
+      - name: Smoke run of every experiment on the CPU
+        run: python -m mpwarp.run --config configs/smoke.json --out smoke-results

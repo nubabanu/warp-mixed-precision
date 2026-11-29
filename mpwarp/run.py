@@ -47,11 +47,14 @@ def nvidia_smi() -> dict[str, str] | None:
 
 
 def source_commit() -> dict[str, Any] | None:
-    """The commit of this repository the run was made from, and whether files had changed since."""
+    """The commit of this repository the run was made from, and whether files had changed since.
+
+    results/ is left out: the experiments of a run write there before the next one starts.
+    """
     try:
         head, status = (
             subprocess.run(["git", *cmd], capture_output=True, text=True, check=True, cwd=ROOT).stdout.strip()
-            for cmd in (["rev-parse", "HEAD"], ["status", "--porcelain"])
+            for cmd in (["rev-parse", "HEAD"], ["status", "--porcelain", "--", ".", ":(exclude)results"])
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -70,8 +73,31 @@ def environment(device: wp.Device) -> dict[str, Any]:
         "python": platform.python_version(),
         "numpy": np.__version__,
         "platform": platform.platform(),
+        "utc_offset_s": time.localtime().tm_gmtoff,
         "nvidia_smi": nvidia_smi(),
     }
+
+
+class GpuLog:
+    """nvidia-smi writing the GPU state to a CSV file once a second while an experiment runs."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.process: subprocess.Popen[bytes] | None = None
+
+    def __enter__(self) -> "GpuLog":
+        query = ["nvidia-smi", f"--query-gpu=timestamp,{SMI_FIELDS}", "--format=csv", "-lms", "1000"]
+        with self.path.open("wb") as log:
+            try:
+                self.process = subprocess.Popen(query, stdout=log)
+            except OSError:
+                self.process = None
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        if self.process is not None:
+            self.process.terminate()
+            self.process.wait()
 
 
 def wait_until_cool(limit_c: float, timeout_s: float) -> dict[str, Any]:
@@ -240,21 +266,29 @@ def batch_check(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
     return out
 
 
-def timed_run(p: Problem, solver: solvers.Solver, background: float) -> tuple[float, float, float]:
-    """Seconds for all steps of one case, iterations per step, and the final relative error."""
+def timed_run(p: Problem, solver: solvers.Solver, background: float) -> dict[str, Any]:
+    """Seconds for all steps of one case, iterations per step, and the final relative error.
+
+    `started` and `ended` are Unix times, to find the run in the GPU log of the experiment.
+    """
     t, t_new = p.field(background + p.perturbation), p.field(background + p.perturbation)
     before = iterations_so_far(solver)
     wp.synchronize_device(p.device)
-    started = time.perf_counter()
+    started, clock = time.time(), time.perf_counter()
     for _ in range(p.steps):
         solver.solve(t, t_new, t)
         t, t_new = t_new, t
     wp.synchronize_device(p.device)
-    seconds = time.perf_counter() - started
-    iterations = (iterations_so_far(solver) - before) / p.steps
+    seconds, ended = time.perf_counter() - clock, time.time()
     exact = diffusion.exact_discrete(p.perturbation, p.r, p.steps)
     error = diffusion.rms(p.grid_values(t) - background - exact) / diffusion.rms(exact)
-    return seconds, iterations, float(error[0])
+    return {
+        "seconds": seconds,
+        "iterations_per_step": (iterations_so_far(solver) - before) / p.steps,
+        "relative_error": float(error[0]),
+        "started": started,
+        "ended": ended,
+    }
 
 
 def timing(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
@@ -271,10 +305,7 @@ def timing(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
             order = spec["variants"][rep % len(made) :] + spec["variants"][: rep % len(made)]
             for name in order:
                 state = wait_until_cool(spec["cool_below_c"], spec["cool_timeout_s"])
-                seconds, iterations, error = timed_run(p, made[name], bg)
-                runs[name].append(
-                    {"seconds": seconds, "iterations_per_step": iterations, "relative_error": error, "before": state}
-                )
+                runs[name].append(timed_run(p, made[name], bg) | {"before": state, "after": nvidia_smi()})
         out["grids"][str(grid)] = {
             "r": p.r,
             "unknowns": grid * grid,
@@ -310,7 +341,8 @@ def main(argv: list[str] | None = None) -> None:
     for name in args.only or EXPERIMENTS:
         started = time.perf_counter()
         before = environment(device)
-        results = EXPERIMENTS[name](cfg, device)
+        with GpuLog(args.out / f"{name}-gpu.csv"):
+            results = EXPERIMENTS[name](cfg, device)
         record = {"config": cfg, "environment": before, "after": nvidia_smi(), **results}
         record["wall_time_s"] = round(time.perf_counter() - started, 1)
         path = args.out / f"{name}.json"
