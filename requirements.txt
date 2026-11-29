@@ -1,0 +1,6 @@
+# The Warp nightly built from main at bc3a773 (28 Nov 2026), the first with KrylovSolve's
+# working_dtype (GH-2205, 19 Nov). numpy is Warp's only dependency, so these two pins are the whole
+# environment. Install with:
+#   pip install -r requirements.txt --extra-index-url https://pypi.nvidia.com/
+warp-lang==1.21.0.dev20261129
+numpy==2.5.5

@@ -1,0 +1,37 @@
+{
+  "device": "cpu",
+  "grid": 16,
+  "background_k": 288.0,
+  "amplitude_k": 0.01,
+  "t_end": 0.9638285547938826,
+  "seed": 1,
+  "cases": 4,
+  "restore_threshold": 0.01,
+  "variants": {
+    "float64": {"working_dtype": "float64"},
+    "float32": {"working_dtype": "float32"},
+    "float32-fresh": {"working_dtype": "float32", "residual": "fresh"},
+    "float32-tol-1e-12": {"working_dtype": "float32", "tol": 1e-12},
+    "correction-1": {"refinements": 1},
+    "correction-2": {"refinements": 2}
+  },
+  "warm_start": {
+    "steps": 10,
+    "variants": ["float64", "float32", "float32-fresh", "correction-1", "correction-2"]
+  },
+  "time_stepping": {
+    "steps": [5, 10],
+    "variants": ["float64", "float32", "float32-tol-1e-12", "correction-1", "correction-2"],
+    "without_background": ["float32"],
+    "baseline": "float32",
+    "batch_check": {"steps": 5, "cases": 2, "variants": ["float64", "float32", "correction-2"]}
+  },
+  "timing": {
+    "grids": [16],
+    "steps": 5,
+    "repeats": 2,
+    "variants": ["float64", "float32", "correction-1", "correction-2"],
+    "cool_below_c": 1000,
+    "cool_timeout_s": 0
+  }
+}

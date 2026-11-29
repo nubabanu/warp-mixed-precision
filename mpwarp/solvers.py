@@ -1,0 +1,66 @@
+"""The ways of running one backward Euler step that are compared.
+
+- float64: `KrylovSolve` on the float64 matrix.
+- float32: `KrylovSolve(working_dtype=wp.float32)` on the same float64 matrix, as merged in
+  NVIDIA/warp GH-2205. It casts the right-hand side and the initial guess to float32, iterates on
+  the whole solution in float32 and casts the result back.
+- correction: the same float32 `KrylovSolve`, used for the correction only. The residual
+  r = b - A x is formed in float64 from the float64 iterate, A d = r is solved in float32 from
+  zero, and d is added to x in float64, a fixed number of times. This is mixed-precision iterative
+  refinement (Moler 1967; Carson and Higham 2018). The float32 solve now has to resolve d, which
+  has no 288 K offset, instead of x, which does.
+"""
+
+from typing import Any, Literal, TypedDict
+
+import warp as wp
+import warp.sparse as sp
+from warp.optim.linear import KrylovSolve, LinearOperator, MultiRHSOperator, aslinearoperator
+
+Field = wp.array[wp.float64]
+
+
+class CorrectionSolve:
+    """Iterative refinement around a float32 `KrylovSolve`, with the same `solve` call.
+
+    Each refinement costs one float64 product with A and one float32 solve. The count is fixed,
+    so there is no host-side convergence check and the whole solve could be captured in a graph.
+    """
+
+    def __init__(self, A: sp.BsrMatrix, nrhs: int, refinements: int, **options: Any) -> None:
+        self.inner = KrylovSolve(A, nrhs, method="cg", working_dtype=wp.float32, **options)
+        self.operator: LinearOperator = aslinearoperator(A) if nrhs == 1 else MultiRHSOperator(A, nrhs)
+        self.refinements = refinements
+        self.stats = self.inner.stats
+        self._residual = wp.empty((nrhs, self.inner.n), dtype=wp.float64, device=self.inner.device)
+        self._correction = wp.empty_like(self._residual)
+
+    def solve(self, rhs: Field, out: Field, x0: Field) -> None:
+        """Solve A out = rhs from x0. Arrays have shape (nrhs, n); out must not overlap rhs."""
+        x = out.flatten()
+        wp.copy(x, x0.flatten())
+        for _ in range(self.refinements):
+            self.operator.matvec(x, rhs.flatten(), self._residual.flatten(), -1.0, 1.0)
+            self.inner.solve(self._residual, self._correction)
+            wp.map(wp.add, x, self._correction.flatten(), out=x)
+
+
+Solver = KrylovSolve | CorrectionSolve
+
+
+class Variant(TypedDict, total=False):
+    """One entry of "variants" in the config; a missing key takes KrylovSolve's default."""
+
+    working_dtype: Literal["float64", "float32"]
+    tol: float
+    residual: Literal["recurrence", "fresh"]
+    refinements: int
+
+
+def make(A: sp.BsrMatrix, nrhs: int, variant: Variant) -> Solver:
+    """The solver of one variant. A positive `refinements` selects the correction form."""
+    if variant.get("refinements"):
+        return CorrectionSolve(A, nrhs, variant["refinements"], tol=variant.get("tol"))
+    dtype = wp.float32 if variant.get("working_dtype") == "float32" else wp.float64
+    residual = variant.get("residual", "recurrence")
+    return KrylovSolve(A, nrhs, method="cg", working_dtype=dtype, tol=variant.get("tol"), residual=residual)
