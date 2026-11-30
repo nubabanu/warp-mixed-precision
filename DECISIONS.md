@@ -85,6 +85,12 @@ ruff (pyflakes, pycodestyle, import order, pyupgrade, bugbear, simplify, compreh
 
 `.github/workflows/ci.yml` runs the checks and the tests on the CPU, and checks that the README tables match the result files. The GPU runs cannot happen in CI; their result files are committed with the environment they were made in. The same check fails when the answer at the top of the README quotes a number that neither the tables nor the config contain, so a rerun that changes a quoted number fails CI until the answer is rewritten. It only looks for each number somewhere in the tables, not in the right row. Rejected: writing the answer from a template like the tables, because its sentences are judgements ("the offset is the cause") that a rerun could make false while the numbers in them update.
 
+### Apache-2.0, the licence of Warp
+
+The repository proposes a change to NVIDIA Warp, so it uses Warp's own licence: code and tests can be
+taken over without a second licence check, and contributors grant the patent licence Apache-2.0 asks
+for. Rejected: MIT, which is shorter but would leave that check to Warp's maintainers.
+
 ### Commits
 
 Authored as `Zuhal Karadavut <94466074+zuhalsicim@users.noreply.github.com>`, no trailers. Result files are written by the code, never by hand. Each JSON file records the commit of this repository it was made from and whether any file outside `results/` differed from it (`results/` is left out because a run writes there between its experiments), and `mpwarp/tables.py` refuses files made with uncommitted changes. A file from an older commit is accepted, and the README names the commit of each. `repro-output.txt` is what `repro.py` printed, redirected to the file; the script prints the Warp version and the device, and the commit that holds the file holds the script that wrote it.

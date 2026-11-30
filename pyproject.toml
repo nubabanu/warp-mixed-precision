@@ -3,7 +3,7 @@ name = "warp-mixed-precision"
 version = "0.1.0"
 description = "Mixed-precision Krylov solves in NVIDIA Warp on a field with a large offset: float32 working precision against iterative refinement."
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
