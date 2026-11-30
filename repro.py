@@ -76,6 +76,7 @@ def run(name: str, solve: Callable[[Field, Field, Field], object]) -> None:
     print(f"{name:<36} warm start: {warm:.2e} of the step   after {STEPS} steps: {stepped:.2e} of T'")
 
 
+print(f"Warp {wp.__version__}, {wp.get_device().name}")
 run("float64", KrylovSolve(A, method="cg").solve)
 run("working_dtype=float32", KrylovSolve(A, method="cg", working_dtype=wp.float32).solve)
 run("float32 correction, 2 refinements", correction(KrylovSolve(A, method="cg", working_dtype=wp.float32), 2))

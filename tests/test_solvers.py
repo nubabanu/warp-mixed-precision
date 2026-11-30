@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import warp as wp
 
 from mpwarp import diffusion, solvers
@@ -11,14 +12,15 @@ FLOAT64_LEVEL = 1e-8
 FLOAT32_LEVEL = 1e-4
 
 
-def one_step(variant: solvers.Variant, start_from_answer: bool) -> float:
+def one_step(variant: solvers.Variant, start_from_answer: bool, cases: int = 2) -> float:
     """Error of one backward Euler step for 288 K + 0.01 K, as a share of the step's increment."""
-    p = diffusion.random_perturbations(np.random.default_rng(1), 2, GRID, 0.01)
+    p = diffusion.random_perturbations(np.random.default_rng(1), cases, GRID, 0.01)
     r = diffusion.time_step(GRID, 1.0, 10)
     after = diffusion.exact_discrete(p, r, 1)
-    solver = solvers.make(diffusion.matrix(GRID, r, "cpu"), 2, variant)
-    b = wp.array((BACKGROUND + p).reshape(2, -1), dtype=wp.float64, device="cpu")
-    x0 = wp.array((BACKGROUND + (after if start_from_answer else p)).reshape(2, -1), dtype=wp.float64, device="cpu")
+    solver = solvers.make(diffusion.matrix(GRID, r, "cpu"), cases, variant)
+    b = wp.array((BACKGROUND + p).reshape(cases, -1), dtype=wp.float64, device="cpu")
+    start = after if start_from_answer else p
+    x0 = wp.array((BACKGROUND + start).reshape(cases, -1), dtype=wp.float64, device="cpu")
     x = wp.empty_like(b)
     solver.solve(b, x, x0)
     error = diffusion.rms(x.numpy().reshape(p.shape) - BACKGROUND - after)
@@ -40,3 +42,14 @@ def test_correction_form_keeps_an_exact_warm_start() -> None:
 def test_correction_form_reaches_float64_accuracy_where_float32_does_not() -> None:
     assert one_step({"working_dtype": "float32"}, start_from_answer=False) > FLOAT32_LEVEL
     assert one_step({"refinements": 2}, start_from_answer=False) < FLOAT64_LEVEL
+
+
+def test_correction_form_for_one_right_hand_side() -> None:
+    assert one_step({"refinements": 2}, start_from_answer=False, cases=1) < FLOAT64_LEVEL
+
+
+def test_correction_form_refuses_to_solve_in_place() -> None:
+    solver = solvers.make(diffusion.matrix(4, 1.0, "cpu"), 1, {"refinements": 1})
+    b = wp.ones((1, 16), dtype=wp.float64, device="cpu")
+    with pytest.raises(ValueError, match="out must not be rhs"):
+        solver.solve(b, b, b)

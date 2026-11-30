@@ -250,8 +250,8 @@ def time_stepping(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
 def batch_check(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
     """The same cases solved one at a time instead of as one batch of right-hand sides.
 
-    A batch iterates until its slowest case has converged, so a case can get more iterations than
-    it would alone. This shows how much that changes the errors.
+    Warp's batched CG stops updating a case once it has converged, so the two can differ only by
+    the rounding of the batched products and sums. This measures how much.
     """
     spec = cfg["time_stepping"]["batch_check"]
     bg = cfg["background_k"]
@@ -264,6 +264,15 @@ def batch_check(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
         single = [march(q, build(cfg, q, name), bg)["relative_error"][0] for q in alone]
         out["variants"][name] = {"batched": batched, "one_at_a_time": single}
     return out
+
+
+def warm_up(p: Problem, solver: solvers.Solver, background: float, seconds: float) -> None:
+    """Untimed solves for `seconds`, so that a timed run does not start while the GPU leaves idle."""
+    t, t_new = p.field(background + p.perturbation), p.field(background + p.perturbation)
+    started = time.perf_counter()
+    while time.perf_counter() - started < seconds:
+        solver.solve(t, t_new, t)
+        wp.synchronize_device(p.device)
 
 
 def timed_run(p: Problem, solver: solvers.Solver, background: float) -> dict[str, Any]:
@@ -305,6 +314,7 @@ def timing(cfg: dict[str, Any], device: wp.Device) -> dict[str, Any]:
             order = spec["variants"][rep % len(made) :] + spec["variants"][: rep % len(made)]
             for name in order:
                 state = wait_until_cool(spec["cool_below_c"], spec["cool_timeout_s"])
+                warm_up(p, made[name], bg, spec["warm_up_s"])
                 runs[name].append(timed_run(p, made[name], bg) | {"before": state, "after": nvidia_smi()})
         out["grids"][str(grid)] = {
             "r": p.r,

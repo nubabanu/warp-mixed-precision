@@ -38,5 +38,8 @@ jobs:
         run: pytest -q
       - name: README tables match the committed result files
         run: python -m mpwarp.tables results/rtx3050-laptop --readme README.md --check
-      - name: Smoke run of every experiment on the CPU
-        run: python -m mpwarp.run --config configs/smoke.json --out smoke-results
+      - name: Smoke run of every experiment on the CPU, and its tables
+        run: |
+          python -m mpwarp.run --config configs/smoke.json --out smoke-results
+          cp README.md "$RUNNER_TEMP/README-smoke.md"
+          python -m mpwarp.tables smoke-results --readme "$RUNNER_TEMP/README-smoke.md"

@@ -11,24 +11,26 @@
   has no 288 K offset, instead of x, which does.
 """
 
-from typing import Any, Literal, TypedDict
+from typing import Literal, TypedDict
 
 import warp as wp
 import warp.sparse as sp
 from warp.optim.linear import KrylovSolve, LinearOperator, MultiRHSOperator, aslinearoperator
 
 Field = wp.array[wp.float64]
+DTYPES = {"float64": wp.float64, "float32": wp.float32}
 
 
 class CorrectionSolve:
     """Iterative refinement around a float32 `KrylovSolve`, with the same `solve` call.
 
-    Each refinement costs one float64 product with A and one float32 solve. The count is fixed,
-    so there is no host-side convergence check and the whole solve could be captured in a graph.
+    Each refinement costs one float64 product with A and one float32 solve, and that solve casts
+    the values of A to float32 again, as every `KrylovSolve.solve` call does. The count is fixed and
+    nothing waits on the host; capturing the solve in a graph is not tested.
     """
 
-    def __init__(self, A: sp.BsrMatrix, nrhs: int, refinements: int, **options: Any) -> None:
-        self.inner = KrylovSolve(A, nrhs, method="cg", working_dtype=wp.float32, **options)
+    def __init__(self, A: sp.BsrMatrix, nrhs: int, refinements: int, tol: float | None = None) -> None:
+        self.inner = KrylovSolve(A, nrhs, method="cg", working_dtype=wp.float32, tol=tol)
         self.operator: LinearOperator = aslinearoperator(A) if nrhs == 1 else MultiRHSOperator(A, nrhs)
         self.refinements = refinements
         self.stats = self.inner.stats
@@ -36,7 +38,9 @@ class CorrectionSolve:
         self._correction = wp.empty_like(self._residual)
 
     def solve(self, rhs: Field, out: Field, x0: Field) -> None:
-        """Solve A out = rhs from x0. Arrays have shape (nrhs, n); out must not overlap rhs."""
+        """Solve A out = rhs from x0, arrays of shape (nrhs, n). Unlike KrylovSolve, not in place."""
+        if out.ptr == rhs.ptr:
+            raise ValueError("out must not be rhs: the right-hand side is needed for every residual")
         x = out.flatten()
         wp.copy(x, x0.flatten())
         for _ in range(self.refinements):
@@ -60,7 +64,7 @@ class Variant(TypedDict, total=False):
 def make(A: sp.BsrMatrix, nrhs: int, variant: Variant) -> Solver:
     """The solver of one variant. A positive `refinements` selects the correction form."""
     if variant.get("refinements"):
-        return CorrectionSolve(A, nrhs, variant["refinements"], tol=variant.get("tol"))
-    dtype = wp.float32 if variant.get("working_dtype") == "float32" else wp.float64
+        return CorrectionSolve(A, nrhs, variant["refinements"], variant.get("tol"))
+    dtype = DTYPES[variant.get("working_dtype", "float64")]
     residual = variant.get("residual", "recurrence")
     return KrylovSolve(A, nrhs, method="cg", working_dtype=dtype, tol=variant.get("tol"), residual=residual)

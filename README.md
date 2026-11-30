@@ -43,10 +43,11 @@ discrete scheme after n steps is one FFT in float64. Every error below is measur
    should return it unchanged.
 2. *Time stepping.* The run length of the stencil study cut into 10, 100 or 1000 steps (r = 160, 16,
    1.6), each solve warm-started from the step before, as a time loop runs them. The 50 cases go to
-   KrylovSolve as one batch of right-hand sides; three cases are also run one at a time to check
-   that the batch changes nothing that matters.
-3. *Timing.* One case, one right-hand side, on the 256 and the 1024 grid, the variants interleaved,
-   the GPU cooled to 80 C before each run, its clock logged once a second.
+   KrylovSolve as one batch of right-hand sides; three cases are also run one at a time, to measure
+   what the batch changes.
+3. *Timing.* One case, one right-hand side, on the 256 and the 1024 grid, the variants interleaved.
+   Before each run the runner waits up to 60 s for the GPU to reach 80 C and solves untimed for half
+   a second; nvidia-smi logs the GPU once a second.
 
 **Verdict.** A variant restores the float64 answer when the upper end of the 95 % bootstrap interval
 of its median rounding error is below 1 % of the scheme's own discretisation error, the rule of the
@@ -63,16 +64,16 @@ its float32 rate, which shares its cooling with the CPU and throttled during the
 
 ## Limits
 
-- **One problem.** A symmetric positive definite, well-conditioned matrix (condition number at most
-  1 + 8r = 1281) with a constant diagonal. The correction form converges because the float32 solve
+- **One problem.** A symmetric positive definite, well-conditioned matrix with a constant diagonal
+  (condition number at most 1 + 8r: 1281 in the accuracy runs, 2049 on the 1024 timing grid). The correction form converges because the float32 solve
   reduces the error by a fixed factor per refinement; for a matrix whose condition number nears
   1 / float32 epsilon (about 1e7) that factor approaches 1 and the form needs a better inner solver,
   as in GMRES-based refinement (Carson and Higham 2018). Not tested here.
 - **No preconditioner.** The diagonal is constant, so Jacobi changes nothing; a preconditioner with a
   precision of its own is a second question.
-- **The inner tolerance is relative to the correction.** The correction form solves every correction
-  to 1e-6 of its own size, also when the warm start is already exact, which costs iterations the
-  float64 solve does not spend. A version inside KrylovSolve could stop the inner solve at the outer
+- **The inner tolerance is relative to the residual.** The correction form reduces every residual to
+  1e-6 of its norm, also when the warm start is already exact, which costs iterations the float64
+  solve does not spend. A version inside KrylovSolve could stop the inner solve at the outer
   tolerance; that is not measured.
 - **Timing is from one laptop GPU** with a slow float64 unit and throttling clocks. It says nothing
   about a data-centre GPU, where float64 is fast and the gain of float32 is mainly in bytes moved.
@@ -102,6 +103,7 @@ answer and 100 time steps, for `float64`, `working_dtype=float32` and the correc
 - `mpwarp/run.py`: the experiments; `mpwarp/tables.py`: the README tables
 - `mpwarp/stats.py`: bootstrap intervals and the sign test; `mpwarp/kernels.py`: one Warp kernel
 - `configs/full.json`: the published run; `configs/smoke.json`: a CPU run in seconds
-- `results/rtx3050-laptop/`: one JSON file per experiment, and the GPU log of the timing run
+- `results/rtx3050-laptop/`: one JSON file and one nvidia-smi log (`*-gpu.csv`) per experiment, and
+  `repro-output.txt`, the printed output of `repro.py`
 
 MIT licence.

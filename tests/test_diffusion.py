@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import warp as wp
 import warp.sparse as sp
 
@@ -38,13 +39,15 @@ def test_random_perturbations_have_no_mean_and_the_requested_rms() -> None:
     np.testing.assert_allclose(diffusion.rms(p), 0.01, rtol=1e-12)
 
 
-def test_scheme_converges_to_the_heat_equation_in_time() -> None:
-    p = diffusion.random_perturbations(np.random.default_rng(0), 1, 64, 1.0)
-    t_end = 0.5
+def test_backward_euler_is_first_order_in_time() -> None:
+    """Halving the step halves the error against the same grid solved exactly in time."""
+    grid, t_end = 64, 0.5
+    p = diffusion.random_perturbations(np.random.default_rng(0), 1, grid, 1.0)
+    in_time = np.fft.ifft2(
+        np.fft.fft2(p) * np.exp(-diffusion.eigenvalues(grid) * t_end / (diffusion.DOMAIN / grid) ** 2)
+    ).real
     errors = [
-        diffusion.rms(
-            diffusion.exact_discrete(p, diffusion.time_step(64, t_end, steps), steps) - diffusion.exact_pde(p, t_end)
-        )
+        diffusion.rms(diffusion.exact_discrete(p, diffusion.time_step(grid, t_end, steps), steps) - in_time)[0]
         for steps in (100, 200)
     ]
-    assert errors[1] < errors[0]
+    assert errors[0] / errors[1] == pytest.approx(2.0, rel=0.05)
