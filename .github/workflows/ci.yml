@@ -36,7 +36,7 @@ jobs:
         run: vulture mpwarp tests repro.py --min-confidence 80
       - name: Tests on the CPU
         run: pytest -q
-      - name: README tables match the committed result files
+      - name: README tables and answer match the committed result files
         run: python -m mpwarp.tables results/rtx3050-laptop --readme README.md --check
       - name: Smoke run of every experiment on the CPU, and its tables
         run: |

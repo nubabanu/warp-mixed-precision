@@ -1,17 +1,20 @@
 """The README tables, written from the result files.
 
 python -m mpwarp.tables results/rtx3050-laptop --readme README.md          rewrite the tables
-python -m mpwarp.tables results/rtx3050-laptop --readme README.md --check  fail if they are out of date
+python -m mpwarp.tables results/rtx3050-laptop --readme README.md --check  fail if they are out of date,
+                                                                          or if the answer at the top
+                                                                          quotes a number they lack
 """
 
 import argparse
 import csv
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, NamedTuple
 
 LABELS = {
     "float64": "`float64` KrylovSolve, float64 matrix",
@@ -22,7 +25,9 @@ LABELS = {
     "correction-2": "`correction-2` float32 correction, 2 refinements",
     "float32, no background": "`float32` on T' alone, no 288 K",
 }
-BEGIN, END = "<!-- results:begin -->", "<!-- results:end -->"
+RESULTS_BEGIN, RESULTS_END = "<!-- results:begin -->", "<!-- results:end -->"
+ANSWER_BEGIN, ANSWER_END = "<!-- answer:begin -->", "<!-- answer:end -->"
+NUMBER = re.compile(r"\d+(?:\.\d+)?(?:e[-+]?\d+)?")
 # nvidia-smi's clocks_event_reasons: software (0x20) and hardware (0x40) thermal slowdown.
 THERMAL_SLOWDOWN = 0x20 | 0x40
 
@@ -100,7 +105,8 @@ def stepping_table(steps: str, run: dict[str, Any], cases: int, baseline: str) -
     ]
     for name, s in run["summary"].items():
         test = s["against_float32"]
-        against = "baseline" if name == baseline else f"smaller in {test['smaller']} of {cases}, p = {g(test['p'])}"
+        counts = f"smaller in {test['smaller']}, larger in {test['larger']} of {cases}, p = {g(test['p'])}"
+        against = "baseline" if name == baseline else counts
         rows.append(
             f"| {LABELS[name]} | {ci(s['relative_error'])} | {g(s['perturbation_ratio'])} "
             f"| {pct(s['unchanged_share'])} | {g(s['iterations_per_step'])} | {s['steps_without_iterations']} "
@@ -123,27 +129,38 @@ def batch_check_lines(check: dict[str, Any]) -> str:
     return "\n".join(rows)
 
 
-Sample = tuple[float, float, float, int, str]
+class Sample(NamedTuple):
+    """One line of a GPU log."""
+
+    unix_time: float
+    temperature_c: float
+    sm_clock_mhz: float
+    event_reasons: int
+    pstate: str
 
 
 def gpu_samples(path: Path, utc_offset_s: int) -> list[Sample]:
-    """(Unix time, temperature in C, SM clock in MHz, throttle bits, P-state) for each line of a GPU log."""
     zone = dt.timezone(dt.timedelta(seconds=utc_offset_s))
-    samples = []
     with path.open(encoding="utf-8") as log:
-        for row in csv.DictReader(log, skipinitialspace=True):
-            stamp = dt.datetime.strptime(row["timestamp"], "%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=zone)
-            reasons = int(row["clocks_event_reasons.active"], 16)
-            samples.append(
-                (
-                    stamp.timestamp(),
-                    float(row["temperature.gpu"]),
-                    float(row["clocks.current.sm [MHz]"].split()[0]),
-                    reasons,
-                    row["pstate"],
-                )
+        return [
+            Sample(
+                dt.datetime.strptime(row["timestamp"], "%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=zone).timestamp(),
+                float(row["temperature.gpu"]),
+                float(row["clocks.current.sm [MHz]"].split()[0]),
+                int(row["clocks_event_reasons.active"], 16),
+                row["pstate"],
             )
-    return samples
+            for row in csv.DictReader(log, skipinitialspace=True)
+        ]
+
+
+def still_hot(run: dict[str, Any], limit_c: float) -> bool:
+    """Whether the wait before a timed run ran out: the GPU was above limit_c when it ended.
+
+    The opposite of the test that ends the wait in `mpwarp.run.wait_until_cool`.
+    """
+    smi = run["before"]["nvidia_smi"]
+    return smi is not None and float(smi["temperature.gpu"]) > limit_c
 
 
 def timing_table(record: dict[str, Any], samples: list[Sample]) -> str:
@@ -163,33 +180,40 @@ def timing_table(record: dict[str, Any], samples: list[Sample]) -> str:
     for grid, entry in record["grids"].items():
         for name, runs in entry["runs"].items():
             ms = entry["ms_per_step"][name]
-            mine = [s for s in samples if any(r["started"] <= s[0] <= r["ended"] for r in runs)]
+            mine = [s for s in samples if any(r["started"] <= s.unix_time <= r["ended"] for r in runs)]
             during += mine
-            timeouts += sum(r["before"]["waited_s"] > spec["cool_timeout_s"] for r in runs)
+            timeouts += sum(still_hot(r, spec["cool_below_c"]) for r in runs)
             total += len(runs)
-            clock = f"{median([s[2] for s in mine]):.0f} MHz ({len(mine)} samples)" if mine else "no sample"
+            clock = f"{median([s.sm_clock_mhz for s in mine]):.0f} MHz ({len(mine)} samples)" if mine else "no sample"
             rows.append(
                 f"| {grid_text(int(grid))} | {g(entry['r'])} | {LABELS[name]} | {g(ms['median'])} ({g(ms['min'])} to "
                 f"{g(ms['max'])}) | {g(median([r['iterations_per_step'] for r in runs]))} "
                 f"| {g(median([r['relative_error'] for r in runs]))} | {clock} |"
             )
     if during:
-        throttled = sum(1 for s in during if s[3] & THERMAL_SLOWDOWN)
-        busy = sum(1 for s in during if s[4] == "P0")
+        temperatures = [s.temperature_c for s in during]
+        clocks = [s.sm_clock_mhz for s in during]
+        throttled = sum(1 for s in during if s.event_reasons & THERMAL_SLOWDOWN)
+        busy = sum(1 for s in during if s.pstate == "P0")
         rows += [
             "",
-            f"During the timed runs the GPU was at {g(min(s[1] for s in during))} to {g(max(s[1] for s in during))} C "
-            f"and its SM clock between {min(s[2] for s in during):.0f} and {max(s[2] for s in during):.0f} MHz; "
+            f"During the timed runs the GPU was at {g(min(temperatures))} to {g(max(temperatures))} C "
+            f"and its SM clock between {min(clocks):.0f} and {max(clocks):.0f} MHz; "
             f"{busy} of the {len(during)} samples were in the P0 state, and thermal slowdown was active in "
             f"{throttled}. The wait for {spec['cool_below_c']} C ran out before {timeouts} of the {total} runs.",
         ]
     return "\n".join(rows)
 
 
+def read_json(path: Path) -> dict[str, Any]:
+    record: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return record
+
+
 def render(folder: Path) -> str:
-    warm = json.loads((folder / "warm_start.json").read_text(encoding="utf-8"))
-    stepping = json.loads((folder / "time_stepping.json").read_text(encoding="utf-8"))
-    timing = json.loads((folder / "timing.json").read_text(encoding="utf-8"))
+    warm = read_json(folder / "warm_start.json")
+    stepping = read_json(folder / "time_stepping.json")
+    timing = read_json(folder / "timing.json")
     samples = gpu_samples(folder / "timing-gpu.csv", timing["environment"]["utc_offset_s"])
     cases = stepping["config"]["cases"]
     baseline = stepping["config"]["time_stepping"]["baseline"]
@@ -212,8 +236,18 @@ def render(folder: Path) -> str:
 
 
 def replace_block(text: str, block: str) -> str:
-    start, end = text.index(BEGIN) + len(BEGIN), text.index(END)
+    start, end = text.index(RESULTS_BEGIN) + len(RESULTS_BEGIN), text.index(RESULTS_END)
     return f"{text[:start]}\n{block}\n{text[end:]}"
+
+
+def unbacked_numbers(readme: str, block: str, config: dict[str, Any]) -> list[str]:
+    """Numbers in the hand-written answer at the top of the README that neither the tables nor the config contain.
+
+    The answer quotes the tables, so after a rerun this finds the numbers it still quotes from the old run.
+    """
+    start, end = readme.index(ANSWER_BEGIN) + len(ANSWER_BEGIN), readme.index(ANSWER_END)
+    known = set(NUMBER.findall(block + json.dumps(config)))
+    return [number for number in NUMBER.findall(readme[start:end]) if number not in known]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -223,14 +257,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
     old = args.readme.read_text(encoding="utf-8")
-    new = replace_block(old, render(args.results))
-    if args.check:
-        if new != old:
-            print(f"{args.readme} does not match {args.results}", file=sys.stderr)
-            return 1
+    block = render(args.results)
+    new = replace_block(old, block)
+    if not args.check:
+        args.readme.write_text(new, encoding="utf-8")
         return 0
-    args.readme.write_text(new, encoding="utf-8")
-    return 0
+    stale = new != old
+    if stale:
+        print(f"{args.readme} does not match {args.results}", file=sys.stderr)
+    unbacked = unbacked_numbers(old, block, read_json(args.results / "time_stepping.json")["config"])
+    if unbacked:
+        print(f"The answer in {args.readme} quotes numbers the tables lack: {', '.join(unbacked)}", file=sys.stderr)
+    return 1 if stale or unbacked else 0
 
 
 if __name__ == "__main__":

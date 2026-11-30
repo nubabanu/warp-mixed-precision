@@ -45,6 +45,13 @@ def wavenumbers(grid: int) -> np.ndarray:
     return np.fft.fftfreq(grid, d=1 / grid)
 
 
+def squared_wavenumbers(grid: int) -> np.ndarray:
+    """|k|^2 of each Fourier mode, shape (grid, grid) in FFT order."""
+    k = wavenumbers(grid)
+    k2: np.ndarray = k[:, None] ** 2 + k[None, :] ** 2
+    return k2
+
+
 def eigenvalues(grid: int) -> np.ndarray:
     """Eigenvalue of L for each Fourier mode, shape (grid, grid) in FFT order."""
     s = 4 * np.sin(np.pi * wavenumbers(grid) / grid) ** 2
@@ -52,20 +59,19 @@ def eigenvalues(grid: int) -> np.ndarray:
     return values
 
 
-def random_perturbations(rng: np.random.Generator, cases: int, grid: int, rms: float) -> np.ndarray:
-    """Random fields of shape (cases, grid, grid), no mean, each scaled to the given RMS.
+def random_perturbations(rng: np.random.Generator, cases: int, grid: int, target_rms: float) -> np.ndarray:
+    """Random fields of shape (cases, grid, grid), no mean, each scaled to target_rms.
 
     Fourier amplitudes fall off as 1/|k|^2, an energy spectrum of k^-3: most of the variance is at
     the largest scales, but every mode is present. A field of a few modes would let CG converge in
     a few iterations, which no real field allows.
     """
-    k = wavenumbers(grid)
-    k2 = k[:, None] ** 2 + k[None, :] ** 2
+    k2 = squared_wavenumbers(grid)
     weight = np.divide(1.0, k2, out=np.zeros_like(k2), where=k2 > 0)
     shape = (cases, grid, grid)
     coefficients = (rng.normal(size=shape) + 1j * rng.normal(size=shape)) * weight
     fields = np.fft.ifft2(coefficients).real
-    return fields * (rms / np.sqrt((fields**2).mean(axis=(-2, -1), keepdims=True)))
+    return fields * (target_rms / rms(fields)[:, None, None])
 
 
 def exact_discrete(perturbation: np.ndarray, r: float, steps: int) -> np.ndarray:
@@ -79,8 +85,7 @@ def exact_discrete(perturbation: np.ndarray, r: float, steps: int) -> np.ndarray
 
 def exact_pde(perturbation: np.ndarray, t: float) -> np.ndarray:
     """The perturbation at time t for the heat equation itself, mode by mode."""
-    k = wavenumbers(perturbation.shape[-1])
-    k2 = k[:, None] ** 2 + k[None, :] ** 2
+    k2 = squared_wavenumbers(perturbation.shape[-1])
     return np.fft.ifft2(np.fft.fft2(perturbation) * np.exp(-k2 * t)).real
 
 

@@ -8,11 +8,12 @@ working dtype loses the signal: after 100 steps its error is 1.69 times the pert
 steps 2.48 times, and 99.8 % of the grid values were left unchanged by a step. Started from the
 exact answer of a step, it returns that answer with an error of 0.0135 of the step's increment, where
 float64 returns it unchanged. A float32 tolerance as tight as float64's (1e-12) still leaves 1.02 and
-1.75; the same float32 solve without the 288 K background has an error of 8.78e-06 after 100 steps,
-so the offset is the cause. Solving for the correction in float32, with the residual and the
-solution kept in float64, restores the float64 answer at all three step sizes with one refinement
-(1.51e-07 after 100 steps, from 39 float32 iterations per step against 33.3 float64 iterations for
-the float64 solve), and reaches 3.63e-11 with two. On this laptop GPU one refinement was also faster
+1.75; the same float32 solve without the 288 K background has an error of 8.78e-06 after 100 steps
+(0.000162 after 1000, a quarter of the scheme's own discretisation error), so the offset is the
+cause. Solving for the correction in float32, with the residual and the solution kept in float64,
+restores the float64 answer at all three step sizes with one refinement (1.51e-07 after 100 steps,
+from 39 float32 iterations per step against 33.3 float64 iterations for the float64 solve), and
+reaches 3.63e-11 with two. On this laptop GPU one refinement was also faster
 than the float64 solve, at a similar final error: 5.12 against 6.51 ms per step on the 256 grid, and
 333 against 709 ms on a 1024 grid (error 1.94e-07 against 1.65e-07), where the GPU was throttled to
 307 MHz for every variant. That is a result for a GPU whose float64 rate is a small fraction of its
@@ -100,34 +101,34 @@ The 50 cases are solved as one batch of right-hand sides. Iterations are those o
 
 | variant | error, share of the perturbation | perturbation left, ratio to exact | values left unchanged | iterations per step | steps without an iteration | rounding / discretisation error | restores float64 | against `float32` |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| `float64` KrylovSolve, float64 matrix | 1.56e-08 [1.5e-08, 1.6e-08] | 1 | 0 % | 226 | 0 | 2.64e-07 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
+| `float64` KrylovSolve, float64 matrix | 1.56e-08 [1.5e-08, 1.6e-08] | 1 | 0 % | 226 | 0 | 2.64e-07 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 | `float32` KrylovSolve, `working_dtype=float32` | 0.376 [0.358, 0.452] | 1.35 | 2.84 % | 63.4 | 0 | 6.77 | no | baseline |
-| `float32-tol-1e-12` same, `tol=1e-12` | 0.376 [0.358, 0.452] | 1.35 | 2.84 % | 307 | 0 | 6.77 | no | smaller in 0 of 50, p = 1 |
-| `correction-1` float32 correction, 1 refinement | 3.59e-07 [2.96e-07, 4.71e-07] | 1 | 0 % | 210 | 0 | 6.54e-06 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `correction-2` float32 correction, 2 refinements | 7.81e-11 [7.22e-11, 8.46e-11] | 1 | 0 % | 394 | 0 | 1.35e-09 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `float32` on T' alone, no 288 K | 1.29e-06 [1.26e-06, 1.36e-06] | 1 | 0 % | 196 | 0 | 2.34e-05 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
+| `float32-tol-1e-12` same, `tol=1e-12` | 0.376 [0.358, 0.452] | 1.35 | 2.84 % | 307 | 0 | 6.77 | no | smaller in 0, larger in 1 of 50, p = 1 |
+| `correction-1` float32 correction, 1 refinement | 3.59e-07 [2.96e-07, 4.71e-07] | 1 | 0 % | 210 | 0 | 6.54e-06 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `correction-2` float32 correction, 2 refinements | 7.81e-11 [7.22e-11, 8.46e-11] | 1 | 0 % | 394 | 0 | 1.35e-09 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `float32` on T' alone, no 288 K | 1.29e-06 [1.26e-06, 1.36e-06] | 1 | 0 % | 196 | 0 | 2.34e-05 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 
 **100 steps, r = 16.** At the first step a median 1.55 % of the grid points have an increment below half the float32 spacing at T (1.53e-05 K); median increment 0.000526 K. Discretisation error of the scheme against the heat equation: 0.00585 [0.00565, 0.00659] of the perturbation.
 
 | variant | error, share of the perturbation | perturbation left, ratio to exact | values left unchanged | iterations per step | steps without an iteration | rounding / discretisation error | restores float64 | against `float32` |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| `float64` KrylovSolve, float64 matrix | 2.91e-07 [2.7e-07, 3.2e-07] | 1 | 0 % | 33.3 | 0 | 4.54e-05 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
+| `float64` KrylovSolve, float64 matrix | 2.91e-07 [2.7e-07, 3.2e-07] | 1 | 0 % | 33.3 | 0 | 4.54e-05 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 | `float32` KrylovSolve, `working_dtype=float32` | 1.69 [1.62, 1.75] | 2.61 | 79 % | 3.77 | 0 | 278 | no | baseline |
-| `float32-tol-1e-12` same, `tol=1e-12` | 1.02 [0.986, 1.04] | 1.96 | 49.4 % | 84.5 | 0 | 161 | no | smaller in 50 of 50, p = 1.78e-15 |
-| `correction-1` float32 correction, 1 refinement | 1.51e-07 [1.36e-07, 1.69e-07] | 1 | 0 % | 39 | 0 | 2.31e-05 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `correction-2` float32 correction, 2 refinements | 3.63e-11 [3.26e-11, 3.86e-11] | 1 | 0 % | 101 | 0 | 5.75e-09 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `float32` on T' alone, no 288 K | 8.78e-06 [8.45e-06, 9.06e-06] | 1 | 7.63e-05 % | 29.9 | 0 | 0.00148 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
+| `float32-tol-1e-12` same, `tol=1e-12` | 1.02 [0.986, 1.04] | 1.96 | 49.4 % | 84.5 | 0 | 161 | no | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `correction-1` float32 correction, 1 refinement | 1.51e-07 [1.36e-07, 1.69e-07] | 1 | 0 % | 39 | 0 | 2.31e-05 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `correction-2` float32 correction, 2 refinements | 3.63e-11 [3.26e-11, 3.86e-11] | 1 | 0 % | 101 | 0 | 5.75e-09 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `float32` on T' alone, no 288 K | 8.78e-06 [8.45e-06, 9.06e-06] | 1 | 7.63e-05 % | 29.9 | 0 | 0.00148 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 
 **1000 steps, r = 1.6.** At the first step a median 5.14 % of the grid points have an increment below half the float32 spacing at T (1.53e-05 K); median increment 0.000159 K. Discretisation error of the scheme against the heat equation: 0.000635 [0.000614, 0.000711] of the perturbation.
 
 | variant | error, share of the perturbation | perturbation left, ratio to exact | values left unchanged | iterations per step | steps without an iteration | rounding / discretisation error | restores float64 | against `float32` |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| `float64` KrylovSolve, float64 matrix | 1.87e-06 [1.73e-06, 2.05e-06] | 1 | 0 % | 6.54 | 0 | 0.00282 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
+| `float64` KrylovSolve, float64 matrix | 1.87e-06 [1.73e-06, 2.05e-06] | 1 | 0 % | 6.54 | 0 | 0.00282 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 | `float32` KrylovSolve, `working_dtype=float32` | 2.48 [2.33, 2.7] | 3.27 | 99.8 % | 0.009 | 995 | 3.73e+03 | no | baseline |
-| `float32-tol-1e-12` same, `tol=1e-12` | 1.75 [1.64, 1.82] | 2.62 | 92.8 % | 23.1 | 0 | 2.61e+03 | no | smaller in 50 of 50, p = 1.78e-15 |
-| `correction-1` float32 correction, 1 refinement | 1.55e-07 [1.41e-07, 1.63e-07] | 1 | 0 % | 7.92 | 0 | 0.000223 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `correction-2` float32 correction, 2 refinements | 2.38e-09 [2.28e-09, 2.48e-09] | 1 | 0 % | 30.1 | 0 | 3.62e-06 | **yes** | smaller in 50 of 50, p = 1.78e-15 |
-| `float32` on T' alone, no 288 K | 0.000162 [0.000149, 0.000177] | 1 | 0.000742 % | 5.56 | 0 | 0.244 | no | smaller in 50 of 50, p = 1.78e-15 |
+| `float32-tol-1e-12` same, `tol=1e-12` | 1.75 [1.64, 1.82] | 2.62 | 92.8 % | 23.1 | 0 | 2.61e+03 | no | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `correction-1` float32 correction, 1 refinement | 1.55e-07 [1.41e-07, 1.63e-07] | 1 | 0 % | 7.92 | 0 | 0.000223 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `correction-2` float32 correction, 2 refinements | 2.38e-09 [2.28e-09, 2.48e-09] | 1 | 0 % | 30.1 | 0 | 3.62e-06 | **yes** | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
+| `float32` on T' alone, no 288 K | 0.000162 [0.000149, 0.000177] | 1 | 0.000742 % | 5.56 | 0 | 0.244 | no | smaller in 50, larger in 0 of 50, p = 1.78e-15 |
 
 The same 3 cases (100 steps) solved one at a time instead of in one batch (error as a share of the perturbation):
 
