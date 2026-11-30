@@ -1,0 +1,1489 @@
+{
+ "config": {
+  "device": "cuda:0",
+  "grid": 256,
+  "background_k": 288.0,
+  "amplitude_k": 0.01,
+  "t_end": 0.9638285547938826,
+  "seed": 1,
+  "cases": 50,
+  "restore_threshold": 0.01,
+  "variants": {
+   "float64": {
+    "working_dtype": "float64"
+   },
+   "float32": {
+    "working_dtype": "float32"
+   },
+   "float32-fresh": {
+    "working_dtype": "float32",
+    "residual": "fresh"
+   },
+   "float32-tol-1e-12": {
+    "working_dtype": "float32",
+    "tol": 1e-12
+   },
+   "correction-1": {
+    "refinements": 1
+   },
+   "correction-2": {
+    "refinements": 2
+   }
+  },
+  "warm_start": {
+   "steps": 100,
+   "variants": [
+    "float64",
+    "float32",
+    "float32-fresh",
+    "correction-1",
+    "correction-2"
+   ]
+  },
+  "time_stepping": {
+   "steps": [
+    10,
+    100,
+    1000
+   ],
+   "variants": [
+    "float64",
+    "float32",
+    "float32-tol-1e-12",
+    "correction-1",
+    "correction-2"
+   ],
+   "without_background": [
+    "float32"
+   ],
+   "baseline": "float32",
+   "batch_check": {
+    "steps": 100,
+    "cases": 3,
+    "variants": [
+     "float64",
+     "float32",
+     "correction-2"
+    ]
+   }
+  },
+  "timing": {
+   "grids": [
+    256,
+    1024
+   ],
+   "steps": 100,
+   "repeats": 5,
+   "variants": [
+    "float64",
+    "float32",
+    "correction-1",
+    "correction-2"
+   ],
+   "cool_below_c": 80,
+   "cool_timeout_s": 60,
+   "warm_up_s": 0.5
+  }
+ },
+ "environment": {
+  "source": {
+   "commit": "8a5827ffe5f418cd8bb642fa0b5891345a2939c9",
+   "uncommitted_changes": false
+  },
+  "warp": "1.21.0.dev20261129",
+  "warp_git_commit": "bc3a77312151093d40e1f6411b21886528b2093d",
+  "cuda_toolkit_of_warp": [
+   13,
+   4
+  ],
+  "cuda_driver": [
+   13,
+   5
+  ],
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "arch": 86,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "utc_offset_s": 3600,
+  "nvidia_smi": {
+   "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+   "driver_version": "621.40",
+   "pstate": "P8",
+   "temperature.gpu": "68.53",
+   "clocks.sm": "210 MHz",
+   "clocks.mem": "405 MHz",
+   "clocks.max.sm": "2100 MHz",
+   "power.draw": "9.33 W",
+   "clocks_event_reasons.active": "0x0000000000000001"
+  }
+ },
+ "after": {
+  "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "driver_version": "621.40",
+  "pstate": "P0",
+  "temperature.gpu": "99.16",
+  "clocks.sm": "307 MHz",
+  "clocks.mem": "5621 MHz",
+  "clocks.max.sm": "2100 MHz",
+  "power.draw": "30.92 W",
+  "clocks_event_reasons.active": "0x0000000000000020"
+ },
+ "steps": 100,
+ "repeats": 5,
+ "grids": {
+  "256": {
+   "r": 16.0,
+   "unknowns": 65536,
+   "runs": {
+    "float64": [
+     {
+      "seconds": 0.5767710000000079,
+      "iterations_per_step": 31.58,
+      "relative_error": 3.1679448436801e-07,
+      "started": 1795998249.4116013,
+      "ended": 1795998249.9884818,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "71.75",
+        "clocks.sm": "262 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.81 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "79.97",
+       "clocks.sm": "1762 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "30.88 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.6509507000009762,
+      "iterations_per_step": 31.58,
+      "relative_error": 3.1679448436801e-07,
+      "started": 1795998283.863485,
+      "ended": 1795998284.5148525,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.38",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.04 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "87.78",
+       "clocks.sm": "1837 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "30.65 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 0.6546126000030199,
+      "iterations_per_step": 31.58,
+      "relative_error": 3.1679448436801e-07,
+      "started": 1795998308.310823,
+      "ended": 1795998308.9651465,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "78.00",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "14.41 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "84.91",
+       "clocks.sm": "1770 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "36.42 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.6633988999965368,
+      "iterations_per_step": 31.58,
+      "relative_error": 3.1679448436801e-07,
+      "started": 1795998322.2720046,
+      "ended": 1795998322.934747,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "78.44",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.18 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "86.03",
+       "clocks.sm": "1777 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "34.59 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.5606345999985933,
+      "iterations_per_step": 31.58,
+      "relative_error": 3.1679448436801e-07,
+      "started": 1795998340.6846216,
+      "ended": 1795998341.2455716,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "75.59",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.44 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "83.44",
+       "clocks.sm": "1755 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "37.57 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     }
+    ],
+    "float32": [
+     {
+      "seconds": 0.3572076999989804,
+      "iterations_per_step": 2.92,
+      "relative_error": 1.6750757000034846,
+      "started": 1795998255.6744547,
+      "ended": 1795998256.0319142,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "73.34",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "12.69 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "75.50",
+       "clocks.sm": "1005 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "14.33 W",
+       "clocks_event_reasons.active": "0x0000000000000001"
+      }
+     },
+     {
+      "seconds": 0.21865339999931166,
+      "iterations_per_step": 2.92,
+      "relative_error": 1.6750757000034846,
+      "started": 1795998269.7394044,
+      "ended": 1795998269.9579017,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "77.59",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.34 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "78.84",
+       "clocks.sm": "1200 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "18.18 W",
+       "clocks_event_reasons.active": "0x0000000000000001"
+      }
+     },
+     {
+      "seconds": 0.22458679999544984,
+      "iterations_per_step": 2.92,
+      "relative_error": 1.6750757000034846,
+      "started": 1795998314.6591766,
+      "ended": 1795998314.88385,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "77.19",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.87 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "79.25",
+       "clocks.sm": "1072 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "18.65 W",
+       "clocks_event_reasons.active": "0x0000000000000001"
+      }
+     },
+     {
+      "seconds": 0.24625750000268454,
+      "iterations_per_step": 2.92,
+      "relative_error": 1.6750757000034846,
+      "started": 1795998328.6183648,
+      "ended": 1795998328.8651445,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "77.53",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.93 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "80.03",
+       "clocks.sm": "1155 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "17.73 W",
+       "clocks_event_reasons.active": "0x0000000000000001"
+      }
+     },
+     {
+      "seconds": 0.25016319999849657,
+      "iterations_per_step": 2.92,
+      "relative_error": 1.6750757000034846,
+      "started": 1795998346.9316394,
+      "ended": 1795998347.181857,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "75.41",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.08 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "78.00",
+       "clocks.sm": "1245 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "13.19 W",
+       "clocks_event_reasons.active": "0x0000000000000001"
+      }
+     }
+    ],
+    "correction-1": [
+     {
+      "seconds": 0.5518033999978798,
+      "iterations_per_step": 37.45,
+      "relative_error": 1.6860805949930125e-07,
+      "started": 1795998256.665592,
+      "ended": 1795998257.217605,
+      "before": {
+       "waited_s": 0.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P0",
+        "temperature.gpu": "75.50",
+        "clocks.sm": "1005 MHz",
+        "clocks.mem": "5621 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "14.33 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "83.06",
+       "clocks.sm": "1837 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "27.55 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.5019062999999733,
+      "iterations_per_step": 37.45,
+      "relative_error": 1.6860805949930125e-07,
+      "started": 1795998270.5891945,
+      "ended": 1795998271.091119,
+      "before": {
+       "waited_s": 0.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P0",
+        "temperature.gpu": "78.88",
+        "clocks.sm": "1200 MHz",
+        "clocks.mem": "5621 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "18.17 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "85.66",
+       "clocks.sm": "1770 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "35.71 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.5123175000044284,
+      "iterations_per_step": 37.45,
+      "relative_error": 1.6860805949930125e-07,
+      "started": 1795998295.3401458,
+      "ended": 1795998295.85191,
+      "before": {
+       "waited_s": 10.2,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "75.78",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.56 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "83.97",
+       "clocks.sm": "1807 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "34.56 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 0.4739220999981626,
+      "iterations_per_step": 37.45,
+      "relative_error": 1.6860805949930125e-07,
+      "started": 1795998334.5260448,
+      "ended": 1795998335.0001607,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "75.28",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.69 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "81.59",
+       "clocks.sm": "1845 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "35.13 W",
+       "clocks_event_reasons.active": "0x0000000000000400"
+      }
+     },
+     {
+      "seconds": 0.5654088000010233,
+      "iterations_per_step": 37.45,
+      "relative_error": 1.6860805949930125e-07,
+      "started": 1795998347.813065,
+      "ended": 1795998348.3773773,
+      "before": {
+       "waited_s": 0.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P0",
+        "temperature.gpu": "78.00",
+        "clocks.sm": "1245 MHz",
+        "clocks.mem": "5621 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "13.19 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "85.22",
+       "clocks.sm": "1807 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "34.72 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     }
+    ],
+    "correction-2": [
+     {
+      "seconds": 1.0996929999964777,
+      "iterations_per_step": 98.7,
+      "relative_error": 4.191543375311238e-11,
+      "started": 1795998262.927096,
+      "ended": 1795998264.0268397,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "75.19",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.60 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "85.31",
+       "clocks.sm": "1732 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "35.04 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 1.3731690999993589,
+      "iterations_per_step": 98.7,
+      "relative_error": 4.191543375311238e-11,
+      "started": 1795998276.7802207,
+      "ended": 1795998278.1532137,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "78.19",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "12.46 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "87.44",
+       "clocks.sm": "1477 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "33.93 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 1.072663899998588,
+      "iterations_per_step": 98.7,
+      "relative_error": 4.191543375311238e-11,
+      "started": 1795998301.5529182,
+      "ended": 1795998302.6255023,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P5",
+        "temperature.gpu": "77.56",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "11.88 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "86.38",
+       "clocks.sm": "1612 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "34.86 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     },
+     {
+      "seconds": 1.0734564000013052,
+      "iterations_per_step": 98.7,
+      "relative_error": 4.191543375311238e-11,
+      "started": 1795998315.5022168,
+      "ended": 1795998316.5751567,
+      "before": {
+       "waited_s": 0.0,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P0",
+        "temperature.gpu": "79.25",
+        "clocks.sm": "1072 MHz",
+        "clocks.mem": "5621 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "18.65 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "86.41",
+       "clocks.sm": "1447 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "32.49 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 1.0240592999980436,
+      "iterations_per_step": 98.7,
+      "relative_error": 4.191543375311238e-11,
+      "started": 1795998354.0500834,
+      "ended": 1795998355.0700574,
+      "before": {
+       "waited_s": 5.1,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "76.56",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "810 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.79 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "87.03",
+       "clocks.sm": "1807 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "37.72 W",
+       "clocks_event_reasons.active": "0x0000000000000004"
+      }
+     }
+    ]
+   },
+   "ms_per_step": {
+    "float64": {
+     "median": 6.509507000009762,
+     "min": 5.606345999985933,
+     "max": 6.633988999965368
+    },
+    "float32": {
+     "median": 2.4625750000268454,
+     "min": 2.1865339999931166,
+     "max": 3.572076999989804
+    },
+    "correction-1": {
+     "median": 5.123175000044284,
+     "min": 4.739220999981626,
+     "max": 5.654088000010233
+    },
+    "correction-2": {
+     "median": 10.734564000013052,
+     "min": 10.240592999980436,
+     "max": 13.731690999993589
+    }
+   }
+  },
+  "1024": {
+   "r": 256.0,
+   "unknowns": 1048576,
+   "runs": {
+    "float64": [
+     {
+      "seconds": 70.88294199999655,
+      "iterations_per_step": 129.15,
+      "relative_error": 1.6476544281566022e-07,
+      "started": 1795998562.546787,
+      "ended": 1795998633.429444,
+      "before": {
+       "waited_s": 25.3,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.09",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.96 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "92.72",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "24.61 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 70.66667439999583,
+      "iterations_per_step": 129.15,
+      "relative_error": 1.6476544281566022e-07,
+      "started": 1795999075.226602,
+      "ended": 1795999145.893519,
+      "before": {
+       "waited_s": 35.6,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.28",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.92 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "90.19",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "23.05 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 71.30220520000148,
+      "iterations_per_step": 129.15,
+      "relative_error": 1.6476544281566022e-07,
+      "started": 1795999330.3753955,
+      "ended": 1795999401.6769087,
+      "before": {
+       "waited_s": 30.8,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.62",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.95 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "89.91",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "23.01 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 71.84136360000412,
+      "iterations_per_step": 129.15,
+      "relative_error": 1.6476544281566022e-07,
+      "started": 1795999569.106795,
+      "ended": 1795999640.948246,
+      "before": {
+       "waited_s": 30.8,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.84",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.94 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "90.31",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "23.83 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 69.07653839999693,
+      "iterations_per_step": 129.15,
+      "relative_error": 1.6476544281566022e-07,
+      "started": 1795999760.4220204,
+      "ended": 1795999829.4988322,
+      "before": {
+       "waited_s": 25.5,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "78.91",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.84 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "90.22",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "23.20 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     }
+    ],
+    "float32": [
+     {
+      "seconds": 20.76177219999954,
+      "iterations_per_step": 111.23,
+      "relative_error": 1.4267870380155563,
+      "started": 1795998649.3945253,
+      "ended": 1795998670.1563845,
+      "before": {
+       "waited_s": 15.2,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.38",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.09 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "93.12",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "28.69 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 21.089740499999607,
+      "iterations_per_step": 111.23,
+      "relative_error": 1.4267870380155563,
+      "started": 1795998858.436422,
+      "ended": 1795998879.5269942,
+      "before": {
+       "waited_s": 25.3,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.66",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.01 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "94.28",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "28.97 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 20.684590800003207,
+      "iterations_per_step": 111.23,
+      "relative_error": 1.4267870380155563,
+      "started": 1795999423.2061667,
+      "ended": 1795999443.8915088,
+      "before": {
+       "waited_s": 20.6,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.31",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.89 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P3",
+       "temperature.gpu": "91.75",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "22.82 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 21.03087680000317,
+      "iterations_per_step": 111.23,
+      "relative_error": 1.4267870380155563,
+      "started": 1795999662.6371992,
+      "ended": 1795999683.6683316,
+      "before": {
+       "waited_s": 20.7,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.38",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.87 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P3",
+       "temperature.gpu": "91.44",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5001 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "26.74 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 20.58833820000291,
+      "iterations_per_step": 111.23,
+      "relative_error": 1.4267870380155563,
+      "started": 1795999850.7691922,
+      "ended": 1795999871.357284,
+      "before": {
+       "waited_s": 20.4,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "78.84",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.01 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "92.12",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "28.38 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     }
+    ],
+    "correction-1": [
+     {
+      "seconds": 33.76017460000003,
+      "iterations_per_step": 170.43,
+      "relative_error": 1.935936113980181e-07,
+      "started": 1795998691.3397048,
+      "ended": 1795998725.1006544,
+      "before": {
+       "waited_s": 20.3,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.94",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "10.10 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P3",
+       "temperature.gpu": "93.88",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "28.21 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 33.58841329999996,
+      "iterations_per_step": 170.43,
+      "relative_error": 1.935936113980181e-07,
+      "started": 1795998900.6848211,
+      "ended": 1795998934.271308,
+      "before": {
+       "waited_s": 20.3,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.94",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.99 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "96.16",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "29.72 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 32.695274300000165,
+      "iterations_per_step": 170.43,
+      "relative_error": 1.935936113980181e-07,
+      "started": 1795999167.5446122,
+      "ended": 1795999200.238873,
+      "before": {
+       "waited_s": 20.7,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.06",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.87 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "93.16",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "27.85 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 33.26573209999333,
+      "iterations_per_step": 170.43,
+      "relative_error": 1.935936113980181e-07,
+      "started": 1795999700.406099,
+      "ended": 1795999733.6718316,
+      "before": {
+       "waited_s": 15.7,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "80.00",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.96 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "93.00",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "27.85 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 32.75630760000058,
+      "iterations_per_step": 170.43,
+      "relative_error": 1.935936113980181e-07,
+      "started": 1795999892.5299454,
+      "ended": 1795999925.286135,
+      "before": {
+       "waited_s": 20.3,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.44",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.91 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "93.75",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "26.70 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     }
+    ],
+    "correction-2": [
+     {
+      "seconds": 75.81658259999676,
+      "iterations_per_step": 379.65,
+      "relative_error": 1.5016759885943756e-10,
+      "started": 1795998756.496511,
+      "ended": 1795998832.3123887,
+      "before": {
+       "waited_s": 30.5,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.31",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.91 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "99.19",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "30.18 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 77.72926050000387,
+      "iterations_per_step": 379.65,
+      "relative_error": 1.5016759885943756e-10,
+      "started": 1795998960.6333418,
+      "ended": 1795999038.3618727,
+      "before": {
+       "waited_s": 25.4,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.56",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.91 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "99.19",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "29.31 W",
+       "clocks_event_reasons.active": "0x0000000000000068"
+      }
+     },
+     {
+      "seconds": 76.42782309999893,
+      "iterations_per_step": 379.65,
+      "relative_error": 1.5016759885943756e-10,
+      "started": 1795999221.785252,
+      "ended": 1795999298.2128208,
+      "before": {
+       "waited_s": 20.5,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.53",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.93 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "97.19",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "28.39 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 76.67310409999482,
+      "iterations_per_step": 379.65,
+      "relative_error": 1.5016759885943756e-10,
+      "started": 1795999460.3088956,
+      "ended": 1795999536.9821868,
+      "before": {
+       "waited_s": 15.4,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.88",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.97 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "96.97",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "27.89 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     },
+     {
+      "seconds": 75.97457269999722,
+      "iterations_per_step": 379.65,
+      "relative_error": 1.5016759885943756e-10,
+      "started": 1795999951.7640731,
+      "ended": 1796000027.7388062,
+      "before": {
+       "waited_s": 25.5,
+       "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "621.40",
+        "pstate": "P8",
+        "temperature.gpu": "79.19",
+        "clocks.sm": "210 MHz",
+        "clocks.mem": "405 MHz",
+        "clocks.max.sm": "2100 MHz",
+        "power.draw": "9.87 W",
+        "clocks_event_reasons.active": "0x0000000000000001"
+       }
+      },
+      "after": {
+       "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+       "driver_version": "621.40",
+       "pstate": "P0",
+       "temperature.gpu": "99.16",
+       "clocks.sm": "307 MHz",
+       "clocks.mem": "5621 MHz",
+       "clocks.max.sm": "2100 MHz",
+       "power.draw": "30.92 W",
+       "clocks_event_reasons.active": "0x0000000000000020"
+      }
+     }
+    ]
+   },
+   "ms_per_step": {
+    "float64": {
+     "median": 708.8294199999655,
+     "min": 690.7653839999693,
+     "max": 718.4136360000412
+    },
+    "float32": {
+     "median": 207.6177219999954,
+     "min": 205.8833820000291,
+     "max": 210.89740499999607
+    },
+    "correction-1": {
+     "median": 332.6573209999333,
+     "min": 326.95274300000165,
+     "max": 337.6017460000003
+    },
+    "correction-2": {
+     "median": 764.2782309999893,
+     "min": 758.1658259999676,
+     "max": 777.2926050000387
+    }
+   }
+  }
+ },
+ "wall_time_s": 1787.1
+}

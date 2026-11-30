@@ -167,7 +167,7 @@ def timing_table(record: dict[str, Any], samples: list[Sample]) -> str:
             during += mine
             timeouts += sum(r["before"]["waited_s"] > spec["cool_timeout_s"] for r in runs)
             total += len(runs)
-            clock = f"{g(median([s[2] for s in mine]))} MHz ({len(mine)} samples)" if mine else "no sample"
+            clock = f"{median([s[2] for s in mine]):.0f} MHz ({len(mine)} samples)" if mine else "no sample"
             rows.append(
                 f"| {grid_text(int(grid))} | {g(entry['r'])} | {LABELS[name]} | {g(ms['median'])} ({g(ms['min'])} to "
                 f"{g(ms['max'])}) | {g(median([r['iterations_per_step'] for r in runs]))} "
@@ -179,10 +179,9 @@ def timing_table(record: dict[str, Any], samples: list[Sample]) -> str:
         rows += [
             "",
             f"During the timed runs the GPU was at {g(min(s[1] for s in during))} to {g(max(s[1] for s in during))} C "
-            f"and its SM clock between {g(min(s[2] for s in during))} and {g(max(s[2] for s in during))} MHz; "
+            f"and its SM clock between {min(s[2] for s in during):.0f} and {max(s[2] for s in during):.0f} MHz; "
             f"{busy} of the {len(during)} samples were in the P0 state, and thermal slowdown was active in "
-            f"{throttled}. The GPU did not reach {spec['cool_below_c']} C within {spec['cool_timeout_s']} s before "
-            f"{timeouts} of the {total} runs.",
+            f"{throttled}. The wait for {spec['cool_below_c']} C ran out before {timeouts} of the {total} runs.",
         ]
     return "\n".join(rows)
 

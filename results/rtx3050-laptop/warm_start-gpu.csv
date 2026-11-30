@@ -1,0 +1,3 @@
+timestamp, name, driver_version, pstate, temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], clocks.max.sm [MHz], power.draw [W], clocks_event_reasons.active
+2026/11/30 00:56:35.344, NVIDIA GeForce RTX 3050 Laptop GPU, 621.40, P8, 74.06, 210 MHz, 405 MHz, 2100 MHz, 9.27 W, 0x0000000000000001
+2026/11/30 00:56:36.356, NVIDIA GeForce RTX 3050 Laptop GPU, 621.40, P0, 76.78, 1057 MHz, 5621 MHz, 2100 MHz, 13.50 W, 0x0000000000000000

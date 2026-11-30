@@ -1,0 +1,4 @@
+Warp 1.21.0.dev20261129, NVIDIA GeForce RTX 3050 Laptop GPU
+float64                              warm start: 1.36e-11 of the step   after 100 steps: 4.53e-07 of T'
+working_dtype=float32                warm start: 8.72e-03 of the step   after 100 steps: 1.86e+00 of T'
+float32 correction, 2 refinements    warm start: 5.26e-11 of the step   after 100 steps: 4.81e-11 of T'
