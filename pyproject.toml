@@ -33,3 +33,26 @@ untyped_calls_exclude = ["warp"]
 # do not type-check.
 module = "mpwarp.kernels"
 ignore_errors = true
+
+[tool.importlinter]
+root_packages = ["mpwarp"]
+
+[[tool.importlinter.contracts]]
+name = "Experiment runner sits above PDE problem, Krylov solvers, kernels, and statistics"
+type = "layers"
+containers = ["mpwarp"]
+layers = [
+    "run | tables",
+    "diffusion | solvers | kernels | stats",
+]
+
+[[tool.importlinter.contracts]]
+name = "PDE operator, Krylov wrappers, Warp kernels, statistics, and table renderer stay mutually independent"
+type = "independence"
+modules = [
+    "mpwarp.diffusion",
+    "mpwarp.solvers",
+    "mpwarp.kernels",
+    "mpwarp.stats",
+    "mpwarp.tables",
+]

@@ -12,6 +12,18 @@ permissions:
   contents: read
 
 jobs:
+  dependency-review:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
   test:
     # No GPU here: Warp runs the same kernels on the CPU. The GPU results are committed.
     runs-on: ubuntu-latest
@@ -34,6 +46,10 @@ jobs:
         run: mypy
       - name: Dead code
         run: vulture mpwarp tests repro.py --min-confidence 80
+      - name: Module boundaries
+        env:
+          PYTHONPATH: .
+        run: lint-imports
       - name: Tests on the CPU
         run: pytest -q
       - name: README tables and answer match the committed result files

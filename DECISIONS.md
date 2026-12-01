@@ -79,7 +79,7 @@ The laptop GPU shares its cooling with the CPU. In `time_stepping-gpu.csv`, duri
 
 ### Checks
 
-ruff (pyflakes, pycodestyle, import order, pyupgrade, bugbear, simplify, comprehensions, return, unused arguments, commented-out code, print, pylint subset, complexity, pathlib, datetime), `mypy --strict`, vulture at 80 % confidence and pytest, all on the CPU, where Warp runs the same kernels. Two exceptions for mypy, both because of Warp: calls into Warp functions that its stubs leave unannotated (`init`, `numpy`, `flatten`) are allowed, and `mpwarp/kernels.py` is not checked, because Warp compiles kernel bodies and mypy would read them as Python. Rejected: leaving mypy out.
+ruff (pyflakes, pycodestyle, import order, pyupgrade, bugbear, simplify, comprehensions, return, unused arguments, commented-out code, print, pylint subset, complexity, pathlib, datetime), `mypy --strict` (`mpwarp/py.typed` marks the package as typed), vulture at 80 % confidence, `import-linter` (enforcing `run | tables -> diffusion | solvers | kernels | stats` and mutual independence of the five leaf modules), and pytest, all on the CPU, where Warp runs the same kernels. Two exceptions for mypy, both because of Warp: calls into Warp functions that its stubs leave unannotated (`init`, `numpy`, `flatten`) are allowed, and `mpwarp/kernels.py` is not checked, because Warp compiles kernel bodies and mypy would read them as Python. Rejected: leaving mypy or module-boundary checks out.
 
 ### CI
 
@@ -91,6 +91,6 @@ The repository proposes a change to NVIDIA Warp, so it uses Warp's own licence: 
 taken over without a second licence check, and contributors grant the patent licence Apache-2.0 asks
 for. Rejected: MIT, which is shorter but would leave that check to Warp's maintainers.
 
-### Commits
+### Result provenance
 
-Authored as `Zuhal Karadavut <94466074+zuhalsicim@users.noreply.github.com>`, no trailers. Result files are written by the code, never by hand. Each JSON file records the commit of this repository it was made from and whether any file outside `results/` differed from it (`results/` is left out because a run writes there between its experiments), and `mpwarp/tables.py` refuses files made with uncommitted changes. A file from an older commit is accepted, and the README names the commit of each. `repro-output.txt` is what `repro.py` printed, redirected to the file; the script prints the Warp version and the device, and the commit that holds the file holds the script that wrote it.
+Result files are written by the code, never by hand. Each JSON file records the commit of this repository it was made from and whether any file outside `results/` differed from it (`results/` is left out because a run writes there between its experiments), and `mpwarp/tables.py` refuses files made with uncommitted changes. A file from an older commit is accepted, and the README names the commit of each. `repro-output.txt` is what `repro.py` printed, redirected to the file; the script prints the Warp version and the device, and the commit that holds the file holds the script that wrote it.
