@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or iterative-refinement prototype, please cite it as below."
+type: software
+title: "warp-mixed-precision: fixed-step float32 iterative refinement for NVIDIA Warp Krylov solves"
+version: 1.0.0
+date-released: "2026-12-03"
+abstract: >-
+  Demonstrates how large background offsets break float32 Krylov solves in NVIDIA Warp and
+  evaluates fixed-step iterative refinement so working_dtype=float32 retains float64 accuracy
+  while remaining CUDA-graph capturable (upstreamed in NVIDIA/warp #2485).
+authors:
+  - family-names: Karadavut
+    given-names: Zuhal
+    alias: zuhalsicim
+    orcid: "https://orcid.org/0009-0008-0228-3282"
+repository-code: "https://github.com/zuhalsicim/warp-mixed-precision"
+url: "https://zuhalsicimkaradavut.com/projects/mixed-precision-stencils/"
+license: MIT
+keywords:
+  - nvidia-warp
+  - mixed-precision
+  - krylov
+  - iterative-refinement
+  - cuda-graphs
+  - scientific-computing
