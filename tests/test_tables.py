@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 from typing import Any
 
 from mpwarp.tables import ANSWER_BEGIN, ANSWER_END, still_hot, unbacked_numbers

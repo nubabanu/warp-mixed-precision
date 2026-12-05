@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 from mpwarp.stats import median_ci, sign_test
 
 

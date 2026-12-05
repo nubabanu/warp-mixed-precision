@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The README tables, written from the result files.
 
 python -m mpwarp.tables results/rtx3050-laptop --readme README.md          rewrite the tables

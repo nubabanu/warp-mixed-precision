@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Medians with bootstrap intervals over the random cases, and the paired sign test.
 
 The same method and seed as in github.com/zuhalsicim/mixed-precision-stencils, so the intervals

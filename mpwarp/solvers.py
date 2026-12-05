@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The ways of running one backward Euler step that are compared.
 
 - float64: `KrylovSolve` on the float64 matrix.

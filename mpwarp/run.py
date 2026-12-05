@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Run the experiments on one device and write one result file per experiment.
 
 python -m mpwarp.run --config configs/full.json --out results/rtx3050-laptop

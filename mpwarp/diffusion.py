@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The test problem: implicit diffusion of a small perturbation on a large background.
 
 T = 288 K + T' on a doubly periodic n x n grid of side 2 pi, with diffusivity 1. One backward

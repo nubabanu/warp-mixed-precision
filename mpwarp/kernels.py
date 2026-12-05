@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The one Warp kernel of this package. Warp compiles its body; Python never runs it."""
 
 import warp as wp

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Zuhal Karadavut
+
 """KrylovSolve(working_dtype=wp.float32) on a float64 system whose solution has a large offset.
 
 Backward Euler for the diffusion of a 0.01 K perturbation on 288 K, on a periodic 256 x 256 grid:
