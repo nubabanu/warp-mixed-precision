@@ -200,6 +200,10 @@ answer and 100 time steps, for `float64`, `working_dtype=float32` and the correc
 - `results/rtx3050-laptop/`: one JSON file and one nvidia-smi log (`*-gpu.csv`) per experiment, and
   `repro-output.txt`, the printed output of `repro.py`
 
+## Formal verification (Lean 4)
+
+The half-ULP `float32` stagnation deadzone on a `288 K` background and iterative defect-correction residual contraction are machine-checked constructively in [`Finitum/Precision.lean`](https://github.com/Scientia-finita/proofs/blob/main/Finitum/Precision.lean) (0 `sorry`, 0 `Classical.choice`).
+
 Apache-2.0 licence, the same as NVIDIA Warp, so code from here can move into Warp without a licence change.
 
 **Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
