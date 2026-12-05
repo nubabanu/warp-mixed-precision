@@ -201,3 +201,5 @@ answer and 100 time steps, for `float64`, `working_dtype=float32` and the correc
   `repro-output.txt`, the printed output of `repro.py`
 
 Apache-2.0 licence, the same as NVIDIA Warp, so code from here can move into Warp without a licence change.
+
+**Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
