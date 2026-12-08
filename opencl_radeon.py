@@ -16,15 +16,21 @@ discrete scheme before any timing file is written.
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple, NoReturn
 
 import numpy as np
-import pyopencl as cl
+
+cl: Any
+try:
+    cl = importlib.import_module("pyopencl")
+except ModuleNotFoundError:
+    cl = None
 
 BOARD = "AMD Radeon RX 6950 XT"
 DEVICE_NAME = "gfx1030"
@@ -156,7 +162,7 @@ __kernel void residual64(
 """
 
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     raise SystemExit(message)
 
 
@@ -240,7 +246,6 @@ def cg_numpy(rhs: np.ndarray, grid: int, diffusion_r: float) -> np.ndarray:
         direction = residual + (rsnew / rsold) * direction
         rsold = rsnew
     fail("NumPy float64 CG did not converge")
-    return solution
 
 
 def require_cpu_reference(diffusion_r: float) -> float:
@@ -263,22 +268,58 @@ def require_cpu_reference(diffusion_r: float) -> float:
     return reference_error
 
 
-def select_device() -> tuple[cl.Platform, cl.Device]:
+def _require_opencl() -> Any:
+    if cl is None:
+        fail("pyopencl is required; install with: pip install -r requirements-opencl.txt")
+    return cl
+
+
+def board_name(device: Any) -> str:
+    opencl = _require_opencl()
+    try:
+        extensions = str(device.extensions).split()
+    except opencl.LogicError:
+        return ""
+    if "cl_amd_device_attribute_query" not in extensions:
+        return ""
+    try:
+        return str(device.board_name_amd).strip()
+    except opencl.LogicError:
+        return ""
+
+
+def _opencl_devices(opencl: Any) -> list[tuple[Any, Any]]:
+    try:
+        platforms = opencl.get_platforms()
+    except opencl.LogicError as exc:
+        if "PLATFORM_NOT_FOUND_KHR" in str(exc):
+            return []
+        raise
+    devices_out: list[tuple[Any, Any]] = []
+    for platform in platforms:
+        try:
+            devices = platform.get_devices()
+        except opencl.LogicError as exc:
+            if "DEVICE_NOT_FOUND" in str(exc):
+                continue
+            raise
+        for device in devices:
+            devices_out.append((platform, device))
+    return devices_out
+
+
+def select_device() -> tuple[Any, Any]:
     """The RX 6950 XT only. The gfx1036 integrated GPU is a different board."""
-    matches: list[tuple[cl.Platform, cl.Device]] = []
-    for platform in cl.get_platforms():
-        for device in platform.get_devices():
-            reported = device.board_name_amd
-            if reported == BOARD:
-                matches.append((platform, device))
+    opencl = _require_opencl()
+    matches = [(platform, device) for platform, device in _opencl_devices(opencl) if board_name(device) == BOARD]
     if len(matches) != 1:
         fail(f"expected exactly one {BOARD}, found {len(matches)}")
     platform, device = matches[0]
     if device.name != DEVICE_NAME or device.max_compute_units != COMPUTE_UNITS:
         fail(f"refusing {device.name!r} with {device.max_compute_units} compute units")
-    if device.board_name_amd == "AMD Radeon(TM) Graphics":
+    if board_name(device) == "AMD Radeon(TM) Graphics":
         fail("refusing the integrated GPU")
-    if "cl_khr_fp64" not in device.extensions.split():
+    if "cl_khr_fp64" not in str(device.extensions).split():
         fail(f"{BOARD} does not expose cl_khr_fp64")
     if device.max_work_group_size < LOCAL:
         fail(f"work-group size {device.max_work_group_size} is below {LOCAL}")
@@ -288,7 +329,8 @@ def select_device() -> tuple[cl.Platform, cl.Device]:
 class OpenCLRefinement:
     """Float64 residual, one float32 CG correction, on a single OpenCL device."""
 
-    def __init__(self, platform: cl.Platform, device: cl.Device, grid: int, diffusion_r: float) -> None:
+    def __init__(self, platform: Any, device: Any, grid: int, diffusion_r: float) -> None:
+        opencl = _require_opencl()
         self.grid = grid
         self.count = grid * grid
         self.groups = self.count // LOCAL
@@ -299,57 +341,62 @@ class OpenCLRefinement:
         self.off32 = np.float32(self.off64)
         if self.count % LOCAL != 0:
             fail(f"grid {grid} does not divide into work-groups of {LOCAL}")
-        self.ctx = cl.Context([device])
-        self.queue = cl.CommandQueue(self.ctx, device)
+        self.ctx = opencl.Context([device])
+        self.queue = opencl.CommandQueue(self.ctx, device)
         try:
-            program = cl.Program(self.ctx, SOURCE).build()
-        except cl.RuntimeError as exc:
+            program = opencl.Program(self.ctx, SOURCE).build()
+        except opencl.RuntimeError as exc:
             fail(f"OpenCL build failed: {exc}")
         # Retrieve each kernel once. PyOpenCL builds a new kernel object on every attribute lookup.
-        self.k_matvec32 = cl.Kernel(program, "matvec32")
-        self.k_matvec64 = cl.Kernel(program, "matvec64")
-        self.k_dot_partial32 = cl.Kernel(program, "dot_partial32")
-        self.k_sum_partial32 = cl.Kernel(program, "sum_partial32")
-        self.k_axpy32 = cl.Kernel(program, "axpy32")
-        self.k_cast64to32 = cl.Kernel(program, "cast64to32")
-        self.k_add32_into64 = cl.Kernel(program, "add32_into64")
-        self.k_residual64 = cl.Kernel(program, "residual64")
-        self.x64 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 8)
-        self.ax64 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 8)
-        self.r64 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 8)
-        self.d32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 4)
-        self.r32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 4)
-        self.p32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 4)
-        self.ap32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.count * 4)
-        self.partial32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, self.groups * 4)
-        self.scalar32 = cl.Buffer(self.ctx, cl.mem_flags.READ_WRITE, 4)
+        self.k_matvec32 = opencl.Kernel(program, "matvec32")
+        self.k_matvec64 = opencl.Kernel(program, "matvec64")
+        self.k_dot_partial32 = opencl.Kernel(program, "dot_partial32")
+        self.k_sum_partial32 = opencl.Kernel(program, "sum_partial32")
+        self.k_axpy32 = opencl.Kernel(program, "axpy32")
+        self.k_cast64to32 = opencl.Kernel(program, "cast64to32")
+        self.k_add32_into64 = opencl.Kernel(program, "add32_into64")
+        self.k_residual64 = opencl.Kernel(program, "residual64")
+        self.x64 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 8)
+        self.ax64 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 8)
+        self.r64 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 8)
+        self.d32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 4)
+        self.r32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 4)
+        self.p32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 4)
+        self.ap32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.count * 4)
+        self.partial32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, self.groups * 4)
+        self.scalar32 = opencl.Buffer(self.ctx, opencl.mem_flags.READ_WRITE, 4)
         self.host_scalar = np.empty(1, dtype=np.float32)
         self.zero32 = np.zeros(1, dtype=np.float32)
         self.platform = platform
         self.device = device
 
     def upload_state(self, values: np.ndarray) -> None:
+        opencl = _require_opencl()
         host = np.ascontiguousarray(values, dtype=np.float64)
         if host.size != self.count:
             fail("state length does not match the grid")
-        cl.enqueue_copy(self.queue, self.x64, host)
+        opencl.enqueue_copy(self.queue, self.x64, host)
 
     def download_state(self) -> np.ndarray:
+        opencl = _require_opencl()
         host = np.empty(self.count, dtype=np.float64)
-        cl.enqueue_copy(self.queue, host, self.x64)
+        opencl.enqueue_copy(self.queue, host, self.x64)
         return host
 
-    def download64(self, buffer: cl.Buffer) -> np.ndarray:
+    def download64(self, buffer: Any) -> np.ndarray:
+        opencl = _require_opencl()
         host = np.empty(self.count, dtype=np.float64)
-        cl.enqueue_copy(self.queue, host, buffer)
+        opencl.enqueue_copy(self.queue, host, buffer)
         return host
 
-    def download32(self, buffer: cl.Buffer) -> np.ndarray:
+    def download32(self, buffer: Any) -> np.ndarray:
+        opencl = _require_opencl()
         host = np.empty(self.count, dtype=np.float32)
-        cl.enqueue_copy(self.queue, host, buffer)
+        opencl.enqueue_copy(self.queue, host, buffer)
         return host
 
-    def dot32(self, left: cl.Buffer, right: cl.Buffer) -> np.float32:
+    def dot32(self, left: Any, right: Any) -> np.float32:
+        opencl = _require_opencl()
         self.k_dot_partial32(self.queue, (self.count,), (LOCAL,), left, right, self.partial32)
         self.k_sum_partial32(
             self.queue,
@@ -359,12 +406,13 @@ class OpenCLRefinement:
             np.int32(self.groups),
             self.scalar32,
         )
-        cl.enqueue_copy(self.queue, self.host_scalar, self.scalar32)
+        opencl.enqueue_copy(self.queue, self.host_scalar, self.scalar32)
         return np.float32(self.host_scalar[0])
 
     def cg32(self) -> int:
         """Solve ``A d = r`` in float32 from zero. ``r`` is already in ``r64``."""
-        cl.enqueue_fill_buffer(self.queue, self.d32, self.zero32, 0, self.count * 4)
+        opencl = _require_opencl()
+        opencl.enqueue_fill_buffer(self.queue, self.d32, self.zero32, 0, self.count * 4)
         self.k_cast64to32(self.queue, (self.count,), None, self.r64, self.r32)
         self.k_axpy32(
             self.queue,
@@ -431,7 +479,6 @@ class OpenCLRefinement:
             )
             rsold = rsnew
         fail(f"float32 CG did not reach {TOL} in {MAX_CG_ITERATIONS} iterations")
-        return MAX_CG_ITERATIONS
 
     def refine_once(self) -> int:
         """One backward Euler step: float64 residual, one float32 correction."""
@@ -474,8 +521,9 @@ class OpenCLRefinement:
             self.off64,
         )
         error = float(np.max(np.abs(self.download64(self.ax64) - reference)))
+        opencl = _require_opencl()
         cast = np.ascontiguousarray(sample, dtype=np.float32)
-        cl.enqueue_copy(self.queue, self.p32, cast)
+        opencl.enqueue_copy(self.queue, self.p32, cast)
         self.k_matvec32(
             self.queue,
             (self.count,),
@@ -543,6 +591,7 @@ class SolvedRun(NamedTuple):
 
 
 def write_timing(path: Path, solver: OpenCLRefinement, run: SolvedRun) -> dict[str, object]:
+    opencl = _require_opencl()
     samples = run.samples
     per_step_ms = [sample / STEPS * 1000 for sample in samples]
     ordered = sorted(per_step_ms)
@@ -574,14 +623,14 @@ def write_timing(path: Path, solver: OpenCLRefinement, run: SolvedRun) -> dict[s
         "variant": "correction-1",
         "api": "OpenCL",
         "opencl_device_name": solver.device.name,
-        "board_name_amd": solver.device.board_name_amd,
+        "board_name_amd": board_name(solver.device),
         "compute_units": solver.device.max_compute_units,
         "driver_version": solver.device.driver_version,
         "platform_name": solver.platform.name,
         "opencl_device_version": solver.device.version,
         "python": sys.version.split()[0],
         "numpy": np.__version__,
-        "pyopencl": cl.VERSION_TEXT,
+        "pyopencl": opencl.VERSION_TEXT,
         "verification": run.checks,
         "wall_time": (
             "time.perf_counter around 100 OpenCL refinement steps, with clFinish before and after; "
@@ -603,7 +652,7 @@ def main() -> None:
         fail(f"accuracy-case diffusion number is {diffusion_r}, expected {ACCURACY_R}")
     reference_error = require_cpu_reference(diffusion_r)
     platform, device = select_device()
-    print(f"device {device.board_name_amd} ({device.name}, {device.max_compute_units} CUs)", flush=True)
+    print(f"device {board_name(device)} ({device.name}, {device.max_compute_units} CUs)", flush=True)
     solver = OpenCLRefinement(platform, device, GRID, diffusion_r)
     matvec_error = solver.matvec_error()
     require_below("OpenCL float64 matvec", matvec_error, MATVEC_ATOL)

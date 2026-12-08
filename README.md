@@ -174,10 +174,11 @@ During the timed runs the GPU was at 76.8 to 99.4 C and its SM clock between 307
   about a data-centre GPU, where float64 is fast and the gain of float32 is mainly in bytes moved.
   `opencl_radeon.py` times the same accuracy-case matvec in OpenCL (periodic five-point operator,
   r = 16, 0.01 K on 288 K, float32 CG, one float64 residual refinement) on an AMD Radeon RX 6950 XT
-  (gfx1030, 40 compute units). On the 256 x 256 grid the median was 14.62 ms per step over 100 steps
-  and 5 repeats, and the 100-step field differed from the NumPy float64 FFT answer by 1.82e-07 of
-  the perturbation (`results/rx6950xt/timing.json`). That run is not NVIDIA Warp and not CUDA, and
-  it does not replace the RTX 3050 Laptop GPU timings above.
+  (gfx1030, 40 OpenCL-reported `max_compute_units`, corresponding to RDNA 2 workgroup processors
+  rather than the 80 hardware compute units). On the 256 x 256 grid the median was 14.62 ms per step
+  over 100 steps and 5 repeats, and the 100-step field differed from the NumPy float64 FFT answer by
+  1.82e-07 of the perturbation (`results/rx6950xt/timing.json`). That run is not NVIDIA Warp and not
+  CUDA, and it does not replace the RTX 3050 Laptop GPU timings above.
 - **Warp nightly.** `KrylovSolve` may change before its release; the pinned nightly is commit
   bc3a773 of 28 Nov 2026.
 
@@ -196,6 +197,16 @@ python -m venv .venv
 
 `repro.py` is a self-contained script of the core result for a bug tracker: one solve from the exact
 answer and 100 time steps, for `float64`, `working_dtype=float32` and the correction form.
+
+### Optional OpenCL Radeon timing
+
+To re-run the separate OpenCL timing on an AMD Radeon RX 6950 XT (requires an AMD OpenCL runtime/ICD
+installed on the system, independent of the Warp environment above):
+
+```sh
+.venv/bin/pip install -r requirements-opencl.txt                            # Windows: .venv\Scripts\pip
+.venv/bin/python opencl_radeon.py                                           # writes results/rx6950xt/timing.json
+```
 
 ## Files
 
