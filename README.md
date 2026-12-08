@@ -167,8 +167,9 @@ During the timed runs the GPU was at 76.8 to 99.4 C and its SM clock between 307
   precision of its own is a second question.
 - **The inner tolerance is relative to the residual.** The correction form reduces every residual to
   1e-6 of its norm, also when the warm start is already exact, which costs iterations the float64
-  solve does not spend. A version inside KrylovSolve could stop the inner solve at the outer
-  tolerance; that is not measured.
+  solve does not spend. Passing `outer_tol` stops further refinements once the float64 residual
+  is already within that fraction of the right-hand side. A CPU test covers an exact warm start
+  (`tests/test_solvers.py`); the published GPU runs leave it unset, and no new timing is reported.
 - **Timing is from one laptop GPU** with a slow float64 unit and throttling clocks. It says nothing
   about a data-centre GPU, where float64 is fast and the gain of float32 is mainly in bytes moved.
 - **Warp nightly.** `KrylovSolve` may change before its release; the pinned nightly is commit
