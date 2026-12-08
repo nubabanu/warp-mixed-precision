@@ -1,0 +1,4 @@
+# Optional OpenCL dependency for opencl_radeon.py (not required for the Warp runs).
+# Requires an AMD OpenCL runtime/ICD installed on the system.
+numpy==2.5.5
+pyopencl==2026.1.5
