@@ -98,6 +98,11 @@ def test_select_device_skips_non_amd_and_finds_radeon(monkeypatch: pytest.Monkey
     )
     dgpu = _valid_radeon()
     platform = _FakePlatform([non_amd, dgpu])
+    assert dgpu.max_compute_units == radeon.COMPUTE_UNITS
+    assert dgpu.max_work_group_size == radeon.LOCAL
+    assert "cl_khr_fp64" in dgpu.extensions
+    assert dgpu.board_name_amd == radeon.BOARD
+    assert platform.get_devices() == [non_amd, dgpu]
     monkeypatch.setattr(radeon, "cl", _fake_opencl([platform]))
     chosen_platform, chosen_device = radeon.select_device()
     assert chosen_platform is platform

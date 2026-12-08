@@ -204,6 +204,14 @@ def first_step_increments(p: Problem, background: float) -> dict[str, Any]:
     }
 
 
+def solve_and_swap(
+    solver: solvers.Solver, state: solvers.Field, updated: solvers.Field
+) -> tuple[solvers.Field, solvers.Field]:
+    """One solve from ``state`` into ``updated``, then hand the two buffers back swapped."""
+    solver.solve(state, updated, state)
+    return updated, state
+
+
 def march(p: Problem, solver: solvers.Solver, background: float) -> dict[str, Any]:
     """All steps for all cases; per-case errors at the end against the exact discrete answer."""
     t = p.field(background + p.perturbation)
@@ -211,9 +219,8 @@ def march(p: Problem, solver: solvers.Solver, background: float) -> dict[str, An
     unchanged = wp.zeros(p.cases, dtype=wp.int32, device=p.device)
     per_step, before = [], iterations_so_far(solver)
     for _ in range(p.steps):
-        solver.solve(t, t_new, t)
-        wp.launch(count_unchanged, t.shape, [t, t_new, unchanged], device=p.device)
-        t, t_new = t_new, t
+        t, t_new = solve_and_swap(solver, t, t_new)
+        wp.launch(count_unchanged, t.shape, [t_new, t, unchanged], device=p.device)
         now = iterations_so_far(solver)
         per_step.append((now - before) / p.cases)
         before = now
@@ -278,10 +285,11 @@ def batch_check(cfg: dict[str, Any], initial: np.ndarray, device: wp.Device) -> 
     spec = cfg["time_stepping"]["batch_check"]
     bg = cfg["background_k"]
     out: dict[str, Any] = {"steps": spec["steps"], "cases": spec["cases"], "variants": {}}
-    batch = Problem(cfg, initial, spec["steps"], device)
-    alone = [Problem(cfg, initial[case : case + 1], spec["steps"], device) for case in range(spec["cases"])]
+    chosen = initial[: spec["cases"]]
+    batch = Problem(cfg, chosen, spec["steps"], device)
+    alone = [Problem(cfg, chosen[case : case + 1], spec["steps"], device) for case in range(spec["cases"])]
     for name in spec["variants"]:
-        batched = march(batch, build(cfg, batch, name), bg)["relative_error"][: spec["cases"]]
+        batched = march(batch, build(cfg, batch, name), bg)["relative_error"]
         single = [march(q, build(cfg, q, name), bg)["relative_error"][0] for q in alone]
         out["variants"][name] = {"batched": batched, "one_at_a_time": single}
     return out
@@ -308,8 +316,7 @@ def timed_run(p: Problem, solver: solvers.Solver, background: float) -> dict[str
     wp.synchronize_device(p.device)
     started, clock = time.time(), time.perf_counter()
     for _ in range(p.steps):
-        solver.solve(t, t_new, t)
-        t, t_new = t_new, t
+        t, t_new = solve_and_swap(solver, t, t_new)
     wp.synchronize_device(p.device)
     seconds, ended = time.perf_counter() - clock, time.time()
     exact = diffusion.exact_discrete(p.perturbation, p.r, p.steps)
@@ -370,6 +377,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     cfg = json.loads(args.config.read_text(encoding="utf-8"))
     wp.config.log_level = wp.LOG_WARNING
+    assert wp.config.log_level == wp.LOG_WARNING  # Warp reads this; the read keeps the assignment live
     wp.init()
     device = wp.get_device(cfg["device"])
     args.out.mkdir(parents=True, exist_ok=True)

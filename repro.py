@@ -22,6 +22,7 @@ GRID, R, STEPS, BACKGROUND, RMS = 256, 16.0, 100, 288.0, 0.01
 Field = wp.array[wp.float64]
 
 wp.config.log_level = wp.LOG_WARNING
+assert wp.config.log_level == wp.LOG_WARNING  # Warp reads this; the read keeps the assignment live
 cells = np.arange(GRID * GRID).reshape(GRID, GRID)
 rows = np.tile(cells.ravel(), 5)
 cols = np.concatenate([cells.ravel(), *(np.roll(cells, s, a).ravel() for a in (0, 1) for s in (1, -1))])
