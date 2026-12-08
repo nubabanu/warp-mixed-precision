@@ -21,6 +21,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "ARG", "ERA", "PL",
 "mpwarp/run.py" = ["T20"]
 "mpwarp/tables.py" = ["T20"]
 "repro.py" = ["T20"]
+"opencl_radeon.py" = ["T20"]
 
 [tool.mypy]
 strict = true

@@ -172,6 +172,12 @@ During the timed runs the GPU was at 76.8 to 99.4 C and its SM clock between 307
   (`tests/test_solvers.py`); the published GPU runs leave it unset, and no new timing is reported.
 - **Timing is from one laptop GPU** with a slow float64 unit and throttling clocks. It says nothing
   about a data-centre GPU, where float64 is fast and the gain of float32 is mainly in bytes moved.
+  `opencl_radeon.py` times the same accuracy-case matvec in OpenCL (periodic five-point operator,
+  r = 16, 0.01 K on 288 K, float32 CG, one float64 residual refinement) on an AMD Radeon RX 6950 XT
+  (gfx1030, 40 compute units). On the 256 x 256 grid the median was 14.62 ms per step over 100 steps
+  and 5 repeats, and the 100-step field differed from the NumPy float64 FFT answer by 1.82e-07 of
+  the perturbation (`results/rx6950xt/timing.json`). That run is not NVIDIA Warp and not CUDA, and
+  it does not replace the RTX 3050 Laptop GPU timings above.
 - **Warp nightly.** `KrylovSolve` may change before its release; the pinned nightly is commit
   bc3a773 of 28 Nov 2026.
 
