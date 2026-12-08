@@ -75,6 +75,16 @@ def test_outer_tolerance_skips_an_exact_warm_start() -> None:
     assert needed["error"] < FLOAT64_LEVEL
 
 
+def test_outer_tolerance_stops_after_one_correction() -> None:
+    """An inexact start that reaches outer_tol after one correction skips later refinements."""
+    early = _solve({"refinements": 2, "outer_tol": 1e-10}, start_from_answer=False)
+    full = _solve({"refinements": 2}, start_from_answer=False)
+    one = _solve({"refinements": 1}, start_from_answer=False)
+    assert 0 < early["iterations"] < full["iterations"]
+    assert early["iterations"] == one["iterations"]
+    assert early["error"] == pytest.approx(one["error"])
+
+
 def test_correction_form_refuses_to_solve_in_place() -> None:
     solver = solvers.make(diffusion.matrix(4, 1.0, "cpu"), 1, {"refinements": 1})
     b = wp.ones((1, 16), dtype=wp.float64, device="cpu")
